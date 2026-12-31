@@ -1,0 +1,299 @@
+# d_cells
+set r0 0
+set r6 0
+set r7 0
+:cell
+set r5 256+16*r0
+store 1+r5 48+r6
+store 2+r5 48+r7
+store 3+r5 58
+set r1 4+r5
+load r2 4288+r0
+le 0 1+r2 smallOrPositive
+set r2 -1-r2
+le 999999999 r2 billion
+set r2 -1-r2
+goto negative
+:billion
+set r2 999999999-r2
+store r1 45
+set r1 1+r1
+set r4 1
+set r3 1
+goto take_9
+:smallOrPositive
+le 0 r2 positive
+goto negative
+:positive
+set r2 -r2
+goto start
+:negative
+store r1 45
+set r1 1+r1
+:start
+set r4 0
+set r3 0
+:take_9
+le r2 -1000000000 digit_9
+eq r4 0 skip_9
+store r1 48+r3
+set r1 1+r1
+goto skip_9
+:digit_9
+set r4 1
+set r3 1+r3
+set r2 1000000000+r2
+goto take_9
+:skip_9
+set r3 0
+:take_8
+le r2 -100000000 digit_8
+eq r4 0 skip_8
+store r1 48+r3
+set r1 1+r1
+goto skip_8
+:digit_8
+set r4 1
+set r3 1+r3
+set r2 100000000+r2
+goto take_8
+:skip_8
+set r3 0
+:take_7
+le r2 -10000000 digit_7
+eq r4 0 skip_7
+store r1 48+r3
+set r1 1+r1
+goto skip_7
+:digit_7
+set r4 1
+set r3 1+r3
+set r2 10000000+r2
+goto take_7
+:skip_7
+set r3 0
+:take_6
+le r2 -1000000 digit_6
+eq r4 0 skip_6
+store r1 48+r3
+set r1 1+r1
+goto skip_6
+:digit_6
+set r4 1
+set r3 1+r3
+set r2 1000000+r2
+goto take_6
+:skip_6
+set r3 0
+:take_5
+le r2 -100000 digit_5
+eq r4 0 skip_5
+store r1 48+r3
+set r1 1+r1
+goto skip_5
+:digit_5
+set r4 1
+set r3 1+r3
+set r2 100000+r2
+goto take_5
+:skip_5
+set r3 0
+:take_4
+le r2 -10000 digit_4
+eq r4 0 skip_4
+store r1 48+r3
+set r1 1+r1
+goto skip_4
+:digit_4
+set r4 1
+set r3 1+r3
+set r2 10000+r2
+goto take_4
+:skip_4
+set r3 0
+:take_3
+le r2 -1000 digit_3
+eq r4 0 skip_3
+store r1 48+r3
+set r1 1+r1
+goto skip_3
+:digit_3
+set r4 1
+set r3 1+r3
+set r2 1000+r2
+goto take_3
+:skip_3
+set r3 0
+:take_2
+le r2 -100 digit_2
+eq r4 0 skip_2
+store r1 48+r3
+set r1 1+r1
+goto skip_2
+:digit_2
+set r4 1
+set r3 1+r3
+set r2 100+r2
+goto take_2
+:skip_2
+set r3 0
+:take_1
+le r2 -10 digit_1
+eq r4 0 skip_1
+store r1 48+r3
+set r1 1+r1
+goto skip_1
+:digit_1
+set r4 1
+set r3 1+r3
+set r2 10+r2
+goto take_1
+:skip_1
+set r3 0
+:take_0
+le r2 -1 digit_0
+store r1 48+r3
+set r1 1+r1
+goto skip_0
+:digit_0
+set r4 1
+set r3 1+r3
+set r2 1+r2
+goto take_0
+:skip_0
+store r5 -1+r1-r5
+set r0 1+r0
+set r7 1+r7
+le r7 9 more
+set r7 0
+set r6 1+r6
+:more
+le r0 23 cell
+set r1 641
+load r2 31
+set r2 1+r2
+set r4 0
+set r3 0
+:divide_31_10000
+le r2 9999 write_31_10000
+set r2 -10000+r2
+set r3 1+r3
+set r4 1
+goto divide_31_10000
+:write_31_10000
+eq r4 0 omit_31_10000
+store r1 48+r3
+set r1 1+r1
+:omit_31_10000
+set r3 0
+:divide_31_1000
+le r2 999 write_31_1000
+set r2 -1000+r2
+set r3 1+r3
+set r4 1
+goto divide_31_1000
+:write_31_1000
+eq r4 0 omit_31_1000
+store r1 48+r3
+set r1 1+r1
+:omit_31_1000
+set r3 0
+:divide_31_100
+le r2 99 write_31_100
+set r2 -100+r2
+set r3 1+r3
+set r4 1
+goto divide_31_100
+:write_31_100
+eq r4 0 omit_31_100
+store r1 48+r3
+set r1 1+r1
+:omit_31_100
+set r3 0
+:divide_31_10
+le r2 9 write_31_10
+set r2 -10+r2
+set r3 1+r3
+set r4 1
+goto divide_31_10
+:write_31_10
+eq r4 0 omit_31_10
+store r1 48+r3
+set r1 1+r1
+:omit_31_10
+set r3 0
+:divide_31_1
+le r2 0 write_31_1
+set r2 -1+r2
+set r3 1+r3
+set r4 1
+goto divide_31_1
+:write_31_1
+store r1 48+r3
+set r1 1+r1
+:omit_31_1
+load r2 32
+store r1 47
+set r1 1+r1
+set r4 0
+set r3 0
+:divide_32_10000
+le r2 9999 write_32_10000
+set r2 -10000+r2
+set r3 1+r3
+set r4 1
+goto divide_32_10000
+:write_32_10000
+eq r4 0 omit_32_10000
+store r1 48+r3
+set r1 1+r1
+:omit_32_10000
+set r3 0
+:divide_32_1000
+le r2 999 write_32_1000
+set r2 -1000+r2
+set r3 1+r3
+set r4 1
+goto divide_32_1000
+:write_32_1000
+eq r4 0 omit_32_1000
+store r1 48+r3
+set r1 1+r1
+:omit_32_1000
+set r3 0
+:divide_32_100
+le r2 99 write_32_100
+set r2 -100+r2
+set r3 1+r3
+set r4 1
+goto divide_32_100
+:write_32_100
+eq r4 0 omit_32_100
+store r1 48+r3
+set r1 1+r1
+:omit_32_100
+set r3 0
+:divide_32_10
+le r2 9 write_32_10
+set r2 -10+r2
+set r3 1+r3
+set r4 1
+goto divide_32_10
+:write_32_10
+eq r4 0 omit_32_10
+store r1 48+r3
+set r1 1+r1
+:omit_32_10
+set r3 0
+:divide_32_1
+le r2 0 write_32_1
+set r2 -1+r2
+set r3 1+r3
+set r4 1
+goto divide_32_1
+:write_32_1
+store r1 48+r3
+set r1 1+r1
+:omit_32_1
+store 640 -641+r1
+ok

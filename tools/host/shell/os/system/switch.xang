@@ -1,0 +1,47 @@
+# switch
+# 28: storage full, 29: has parent. Choose retry and undo target here.
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+load r5 29
+store 30 0
+# Portable patches keep one boot retry. For whole sources a_control
+# owns the remaining count across both assembly and boot failures.
+load r6 63
+eq r6 0 source
+le 2 r1 done
+:source
+le 1 r1 repair
+eq r0 1 goal
+eq r0 2 undo
+eq r0 3 send
+goto done
+:undo
+eq r5 1 send
+set r0 3
+goto send
+:repair
+eq r4 1 done
+eq r0 1 send
+goto done
+:goal
+le r2 0 done
+le 641 r2 done
+le 1201 r3 done
+le 1 r3 routed
+le r2 9 done
+copy 73 1904 -9+r2
+store 31 -9+r2
+goto send
+:routed
+copy 64 1904 r2
+copy 32 1904+r2 19
+copy 704 1923+r2 r3
+store 31 19+r2+r3
+:send
+store 30 r0
+store 25 1+r1
+:done
+ok

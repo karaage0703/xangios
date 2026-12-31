@@ -1,0 +1,7 @@
+# Unhandled slash commands stay local. No app programs on this disk.
+store 135 8
+store 8192 1
+store 8193 3
+copy 8194 1024 36
+call 1
+ok

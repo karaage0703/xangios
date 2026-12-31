@@ -1,0 +1,27 @@
+# Move an independent value by a signed step and wrap at the endpoints.
+# 60=position 61=step 62=min 63=max 64=wrapped on this tick
+store 64 0
+load r0 24
+eq r0 2 tick
+ok
+:tick
+load r0 60
+load r1 61
+load r2 62
+load r3 63
+le r2 r3 valid
+fail
+:valid
+set r0 r0+r1
+le r0 -1+r2 low
+le 1+r3 r0 high
+store 60 r0
+ok
+:low
+store 60 r3
+store 64 1
+ok
+:high
+store 60 r2
+store 64 1
+ok

@@ -1,0 +1,13 @@
+# Validate the skin, select layout, initialize scene, theme and LCD colors.
+call 1
+call 2
+call 3
+call 4
+call 5
+# The panel port has an empty atlas on the standard disk.
+load r1 96520
+load r2 1+r1
+eq r2 0 done
+call 6
+:done
+ok

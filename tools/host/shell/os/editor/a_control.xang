@@ -1,0 +1,23 @@
+# a_control
+# Cell 24: 0 start, 1 rejected candidate, 2 assembled.
+# Cell 33 holds the remaining number of whole-source generations.
+# Cell 32: 0 ask, 1 try boot, 2 stop.
+load r0 24
+eq r0 0 start
+eq r0 2 boot
+load r1 33
+set r1 -1+r1
+goto check
+:start
+set r1 5
+:check
+store 33 r1
+le r1 0 stop
+store 32 0
+ok
+:boot
+store 32 1
+ok
+:stop
+store 32 2
+ok

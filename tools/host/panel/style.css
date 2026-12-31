@@ -1,0 +1,12 @@
+:root {color-scheme: dark; font: 15px system-ui, sans-serif; color: #dce8ef; background: #101620}
+body {margin: 0}
+main {max-width: 31rem; margin: 0 auto; padding: 0 12px 32px}
+header, footer {display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:60px}
+header b {font-size:20px; letter-spacing:-.5px}
+#cpu, output {font: 13px ui-monospace, monospace; color:#97e5cb}
+canvas {display:block; width:min(100%, 270px); margin:auto; image-rendering:pixelated; touch-action:manipulation; outline-offset:4px}
+canvas.large {width:min(100%, 450px)}
+button {color:inherit; background:#253448; font: inherit; border:0; border-radius:8px; padding:0 16px; min-height:44px; cursor:pointer}
+summary {cursor:pointer; padding:12px 0; border-top:1px solid #35404d}
+ol {display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); padding:0 0 0 2rem; gap:10px; font:14px ui-monospace, monospace}
+li::marker {color:#8d9fb1}

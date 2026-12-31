@@ -1,0 +1,65 @@
+# d_validate
+set r0 0
+:field
+load r1 100+r0
+load r2 r1
+set r2 r1+r2
+set r6 0
+:next
+le r2 r1 finish
+set r1 1+r1
+load r3 r1
+le r3 31 bad
+eq r3 32 next
+set r4 85000
+load r5 1024+r4
+le 1+r3 r5 9
+set r4 1024+r4
+:9
+load r5 512+r4
+le 1+r3 r5 8
+set r4 512+r4
+:8
+load r5 256+r4
+le 1+r3 r5 7
+set r4 256+r4
+:7
+load r5 128+r4
+le 1+r3 r5 6
+set r4 128+r4
+:6
+load r5 64+r4
+le 1+r3 r5 5
+set r4 64+r4
+:5
+load r5 32+r4
+le 1+r3 r5 4
+set r4 32+r4
+:4
+load r5 16+r4
+le 1+r3 r5 3
+set r4 16+r4
+:3
+load r5 8+r4
+le 1+r3 r5 2
+set r4 8+r4
+:2
+load r5 4+r4
+le 1+r3 r5 1
+set r4 4+r4
+:1
+load r5 2+r4
+le 1+r3 r5 0
+set r4 2+r4
+:0
+load r5 1+r4
+le 1+r5 r3 bad
+set r6 1+r6
+goto next
+:finish
+store 25+r0 r6
+set r0 1+r0
+le r0 2 field
+ok
+:bad
+fail

@@ -1,0 +1,50 @@
+# 24..27: key, shift, count, one-based choice (0 = no selection).
+# 28: 0 forward key, 1 consume, 2 dismiss, 3 insert via the literal port.
+# 4 changes the mode in 29. F3 toggles, the two touch tabs select directly.
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+eq r0 114 toggle
+eq r0 261 mode
+eq r0 262 mode
+eq r2 0 done
+eq r0 9 cycle
+eq r0 27 dismiss
+le 258 r0 touch
+eq r1 1 done
+eq r3 0 done
+eq r0 13 accept
+eq r0 -3 accept
+goto done
+:toggle
+load r4 29
+set r0 262-r4
+:mode
+store 29 -261+r0
+store 28 4
+ok
+:touch
+le 258+r2 r0 done
+store 27 -257+r0
+:accept
+store 28 3
+ok
+:dismiss
+store 28 2
+ok
+:cycle
+store 28 1
+eq r1 1 reverse
+set r3 1+r3
+le r3 r2 select
+set r3 1
+goto select
+:reverse
+set r3 -1+r3
+le 1 r3 select
+set r3 r2
+:select
+store 27 r3
+:done
+ok

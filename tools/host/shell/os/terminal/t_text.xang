@@ -1,0 +1,26 @@
+# t_text
+load r0 24
+load r1 26
+le 1+r0 r1 done
+:scan
+le r1 r2 done
+set r2 1+r2
+load r3 26+r2
+le r3 8 content
+le r3 13 scan
+le r3 27 content
+le r3 32 scan
+eq r3 133 scan
+eq r3 160 scan
+eq r3 5760 scan
+le r3 8191 content
+le r3 8202 scan
+le r3 8231 content
+le r3 8233 scan
+eq r3 8239 scan
+eq r3 8287 scan
+eq r3 12288 scan
+:content
+store 25 1
+:done
+ok

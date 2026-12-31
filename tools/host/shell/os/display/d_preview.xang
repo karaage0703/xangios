@@ -1,0 +1,27 @@
+# d_preview
+load r0 66001
+eq r0 0 done
+load r1 33
+eq r1 1 replace
+load r1 39000
+# The selected conversion clause may end before the insertion point.
+load r2 34
+set r2 r1-r2
+goto insert
+:replace
+set r1 0
+set r2 0
+:insert
+le r0+r1 640 fit
+set r0 640-r1
+:fit
+le r0 0 full
+copy 39001+r2 39001+r2+r0 r1-r2
+copy 66002 39001+r2 r0
+:full
+store 39000 r0+r1
+store 27 r2
+store 28 r0+r2
+store 33 1
+:done
+ok

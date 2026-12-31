@@ -1,0 +1,5 @@
+# user
+# Input length in 32, Unicode from 33. Set 25 to 4 for /version,
+# 5 for /source, or 6 for a local reply (length 768, Unicode from 769).
+# Leave 25 unchanged to continue normally.
+ok

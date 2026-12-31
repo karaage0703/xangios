@@ -1,0 +1,50 @@
+# d_lcd
+load r0 0
+load r1 1
+le r1 2559 short
+set r2 24
+:next
+le 24+r0 r2 done
+load r3 r2
+le r3 0 id
+le 257 r3 id
+set r3 15184+8*r3
+load r4 r3
+load r5 1+r3
+load r6 2+r3
+load r7 3+r3
+load r8 4+r3
+load r9 5+r3
+load r10 6+r3
+load r11 7+r3
+le r6 0 bounds
+le r7 0 bounds
+le 91 r4+r6 bounds
+le 161 r5+r7 bounds
+le 1 r11 bounds
+set r8 r8+256*r9+65536*r10
+le r8 2559 bounds
+set r9 280+r4+90*r5
+le r6 89 row
+set r6 90*r7
+set r7 1
+:row
+le 1+r1 r8+r6 bounds
+copy 14680+r8 r9 r6
+set r8 r8+r6
+set r9 90+r9
+set r7 -1+r7
+le 1 r7 row
+set r2 1+r2
+goto next
+:done
+ok
+:short
+store 2 1
+fail
+:id
+store 2 2
+fail
+:bounds
+store 2 3
+fail

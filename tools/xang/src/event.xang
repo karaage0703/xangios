@@ -1,0 +1,45 @@
+# Validate the event. Run app, drawing setup and raster before committing the frame.
+load r0 2000000
+le r0 -1 bad
+le 5 r0 bad
+load r0 2000001
+le r0 -1 bad
+le 65536 r0 bad
+load r0 2000002
+le r0 -1 bad
+le 65536 r0 bad
+load r0 2000003
+le r0 -1 bad
+le 65536 r0 bad
+store 0 0
+copy 0 1 1
+copy 0 2 2
+copy 0 4 4
+copy 0 8 8
+copy 0 16 16
+copy 0 32 32
+copy 0 64 64
+copy 0 128 128
+copy 0 256 256
+copy 0 512 512
+copy 0 1024 1024
+copy 0 2048 2048
+copy 0 4096 4096
+copy 0 8192 8192
+copy 0 16384 16384
+copy 0 32768 32768
+copy 0 65536 65536
+copy 0 131072 42752
+load r0 2000000
+eq r0 0 dispatch
+copy 2000004 24 104
+:dispatch
+copy 2000000 32 4
+call 1
+call 2
+call 3
+copy 24 2000004 104
+copy 1024 2000108 172800
+ok
+:bad
+fail

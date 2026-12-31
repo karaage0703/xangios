@@ -1,0 +1,128 @@
+# d_skin
+load r5 24
+le r5 -1 bad
+le 9 r5 bad
+load r5 25
+le r5 0 bad
+load r5 26
+le r5 0 bad
+load r5 27
+le r5 0 bad
+load r5 28
+eq r5 8 style
+goto bad
+:style
+load r2 29
+eq r2 115 standard_0
+goto standard
+:standard_0
+load r2 30
+eq r2 116 standard_1
+goto standard
+:standard_1
+load r2 31
+eq r2 97 standard_2
+goto standard
+:standard_2
+load r2 32
+eq r2 110 standard_3
+goto standard
+:standard_3
+load r2 33
+eq r2 100 standard_4
+goto standard
+:standard_4
+load r2 34
+eq r2 97 standard_5
+goto standard
+:standard_5
+load r2 35
+eq r2 114 standard_6
+goto standard
+:standard_6
+load r2 36
+eq r2 100 standard_7
+goto standard
+:standard_7
+goto colors
+:standard
+load r2 29
+eq r2 116 terminal_0
+goto terminal
+:terminal_0
+load r2 30
+eq r2 101 terminal_1
+goto terminal
+:terminal_1
+load r2 31
+eq r2 114 terminal_2
+goto terminal
+:terminal_2
+load r2 32
+eq r2 109 terminal_3
+goto terminal
+:terminal_3
+load r2 33
+eq r2 105 terminal_4
+goto terminal
+:terminal_4
+load r2 34
+eq r2 110 terminal_5
+goto terminal
+:terminal_5
+load r2 35
+eq r2 97 terminal_6
+goto terminal
+:terminal_6
+load r2 36
+eq r2 108 terminal_7
+goto terminal
+:terminal_7
+goto colors
+:terminal
+goto bad
+:colors
+set r0 40
+set r1 88
+:next
+load r5 r0
+eq r5 7 prefix
+goto bad
+:prefix
+load r2 1+r0
+eq r2 35 init
+goto bad
+:init
+set r4 0
+set r3 8+r0
+set r0 2+r0
+:digit
+load r2 r0
+le r2 47 bad
+le r2 57 0
+le r2 64 bad
+le r2 70 A
+le r2 96 bad
+le r2 102 a
+goto bad
+:0
+set r4 -48+16*r4+r2
+goto accumulate
+:A
+set r4 -55+16*r4+r2
+goto accumulate
+:a
+set r4 -87+16*r4+r2
+goto accumulate
+:accumulate
+set r0 1+r0
+le 1+r0 r3 digit
+store r1 r4
+set r1 1+r1
+le r1 93 next
+store 94 10984191
+store 95 1645105
+store 96 16764022
+ok
+:bad
+fail

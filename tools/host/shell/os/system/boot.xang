@@ -1,0 +1,53 @@
+# boot
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+eq r0 0 probe
+eq r0 1 check
+eq r0 2 draw
+eq r0 3 ready
+goto reject
+:probe
+# Exercise a chat request and local /undo routing without external AI.
+store 32 2
+store 33 111
+store 34 107
+store 64 5
+store 65 47
+store 66 117
+store 67 110
+store 68 100
+store 69 111
+store 24 1
+ok
+:check
+eq r2 2 first
+goto invalid
+:first
+load r2 80
+eq r2 111 second
+goto invalid
+:second
+load r2 81
+eq r2 107 version
+:invalid
+store 28 1
+goto reject
+:version
+eq r3 2 session
+store 28 2
+goto reject
+:session
+eq r1 0 draw
+store 24 2
+ok
+:draw
+store 24 3
+ok
+:ready
+store 24 4
+ok
+:reject
+store 24 5
+ok

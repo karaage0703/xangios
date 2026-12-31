@@ -1,0 +1,13 @@
+{
+  "name": "xangiOS",
+  "background": "#101020",
+  "panel": "#242543",
+  "ink": "#EFF3FF",
+  "accent": "#62F5CE",
+  "muted": "#B2B3D0",
+  "edge": "#393B5C",
+  "prompt": "何をしましょうか？",
+  "brand": "xangiOS",
+  "style": "standard",
+  "radius": 6
+}

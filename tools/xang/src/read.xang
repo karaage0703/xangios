@@ -1,0 +1,400 @@
+# ASCII xang to emitter records. r0 input position, r1 character, r2 opcode, r3 row.
+# r4 expression pool, r5 operand slot, r6 sign, r7 magnitude, r8 term pointer.
+# Input length at 263585, bytes from 263588, symbols from 329126. Start with zero RAM.
+load r9 263585
+le r9 0 bad
+le 65537 r9 bad
+store 263588+r9 10
+store 263589+r9 -1
+store 263587 329126
+set r0 263588
+set r3 80
+set r4 3680
+load r1 r0
+:line
+load r9 263586
+store 263586 1+r9
+goto linetest
+:linespace
+set r0 1+r0
+load r1 r0
+:linetest
+eq r1 32 linespace
+eq r1 9 linespace
+eq r1 13 linespace
+eq r1 -1 eof
+eq r1 10 newline
+eq r1 35 comment
+eq r1 58 define
+le 3680 r3 bad
+set r9 0
+set r10 0
+
+# Fold up to five lowercase letters in base 32. Each digit is in 1..26.
+:keyword
+le r1 96 dispatch
+le 123 r1 dispatch
+le 5 r10 bad
+set r9 -96+32*r9+r1
+set r10 1+r10
+set r0 1+r0
+load r1 r0
+goto keyword
+:dispatch
+eq r9 19636 op_set
+eq r9 408612 op_load
+eq r9 20594245 op_store
+eq r9 389 op_le
+eq r9 177 op_eq
+eq r9 245391 op_goto
+eq r9 491 op_ok
+eq r9 197932 op_fail
+eq r9 114201 op_copy
+eq r9 19057844 op_reset
+eq r9 99724 op_call
+:bad
+fail
+:op_set
+set r2 0
+goto instruction
+:op_load
+set r2 1
+goto instruction
+:op_store
+set r2 2
+goto instruction
+:op_le
+set r2 3
+goto instruction
+:op_eq
+set r2 4
+goto instruction
+:op_goto
+set r2 5
+goto instruction
+:op_ok
+set r2 6
+goto instruction
+:op_fail
+set r2 7
+goto instruction
+:op_copy
+set r2 8
+goto instruction
+:op_reset
+set r2 9
+goto instruction
+:op_call
+set r2 10
+goto instruction
+
+# Write a five-word row: opcode, target or register, three expression pointers.
+:instruction
+store r3 r2
+eq r2 6 complete
+eq r2 7 complete
+eq r2 9 complete
+eq r2 5 target
+eq r2 10 call
+le 2 r2 first
+eq r1 32 destinationspace
+eq r1 9 destinationspace
+goto bad
+:destinationspace
+set r0 1+r0
+load r1 r0
+:destinationtest
+eq r1 32 destinationspace
+eq r1 9 destinationspace
+eq r1 13 destinationspace
+eq r1 114 destreg
+goto bad
+:destreg
+set r0 1+r0
+load r1 r0
+le r1 47 bad
+le 58 r1 bad
+set r9 -48+r1
+set r0 1+r0
+load r1 r0
+eq r9 1 destten
+goto destdone
+:destten
+le r1 47 destdone
+le 50 r1 destdone
+set r9 -38+r1
+set r0 1+r0
+load r1 r0
+:destdone
+store 1+r3 r9
+goto first
+:call
+eq r1 32 callspace
+eq r1 9 callspace
+goto bad
+:callspace
+set r0 1+r0
+load r1 r0
+:calltest
+eq r1 32 callspace
+eq r1 9 callspace
+eq r1 13 callspace
+le r1 47 bad
+le 58 r1 bad
+set r7 0
+:slot
+set r7 -48+10*r7+r1
+set r0 1+r0
+load r1 r0
+le r1 47 slotend
+le r1 57 slot
+:slotend
+le r7 0 bad
+store 1+r3 r7
+goto complete
+:first
+set r5 2
+
+# An expression contains a constant, a count and ordered register/coefficient pairs.
+:operand
+eq r1 32 expressionspace
+eq r1 9 expressionspace
+goto bad
+:expressionspace
+set r0 1+r0
+load r1 r0
+:expressiontest
+eq r1 32 expressionspace
+eq r1 9 expressionspace
+eq r1 13 expressionspace
+store r3+r5 r4
+set r8 2+r4
+set r11 0
+goto signed
+:nextterm
+set r11 1
+:signed
+set r6 1
+eq r1 43 consume
+eq r1 45 minus
+goto atom
+:minus
+set r6 -1
+:consume
+set r0 1+r0
+load r1 r0
+:atom
+set r7 1
+eq r1 114 term
+le r1 47 bad
+le 58 r1 bad
+set r7 0
+:decimal
+set r7 -48+10*r7+r1
+set r0 1+r0
+load r1 r0
+le r1 47 decimalend
+le r1 57 decimal
+:decimalend
+eq r1 42 coefficient
+eq r11 0 literal
+goto bad
+:literal
+eq r6 1 positive
+set r7 -r7
+:positive
+store r4 r7
+goto endatom
+:coefficient
+set r0 1+r0
+load r1 r0
+:term
+eq r1 114 termreg
+goto bad
+:termreg
+set r0 1+r0
+load r1 r0
+le r1 47 bad
+le 58 r1 bad
+set r9 -48+r1
+set r0 1+r0
+load r1 r0
+eq r9 1 termten
+goto termdone
+:termten
+le r1 47 termdone
+le 50 r1 termdone
+set r9 -38+r1
+set r0 1+r0
+load r1 r0
+:termdone
+eq r6 1 write
+set r7 -r7
+:write
+load r10 1+r4
+le 8 r10 bad
+store 1+r4 1+r10
+store r8 r9
+store 1+r8 r7
+set r8 2+r8
+:endatom
+eq r1 43 nextterm
+eq r1 45 nextterm
+set r4 r8
+set r5 1+r5
+le r2 1 complete
+le r5 3 operand
+eq r2 2 complete
+eq r2 8 copy
+goto target
+:copy
+eq r5 4 operand
+goto complete
+
+# Both definitions and branch targets intern a slice of the original source.
+:define
+set r0 1+r0
+load r1 r0
+set r8 0
+goto name
+:target
+eq r1 32 targetspace
+eq r1 9 targetspace
+goto bad
+:targetspace
+set r0 1+r0
+load r1 r0
+:targettest
+eq r1 32 targetspace
+eq r1 9 targetspace
+eq r1 13 targetspace
+set r8 1
+:name
+set r7 r0
+:scan
+le r1 47 lookup
+le r1 57 letter
+le r1 64 lookup
+le r1 90 letter
+eq r1 95 letter
+le r1 96 lookup
+le 123 r1 lookup
+:letter
+set r0 1+r0
+load r1 r0
+goto scan
+:lookup
+set r6 r0-r7
+eq r6 0 bad
+le 49 r6 bad
+set r9 329126
+:search
+load r11 263587
+eq r9 r11 new
+load r11 1+r9
+eq r11 r6 match
+:next
+set r9 3+r9
+goto search
+:match
+load r5 r9
+set r10 0
+:compare
+load r11 r5+r10
+load r1 r7+r10
+eq r1 r11 same
+goto next
+:same
+set r10 1+r10
+eq r10 r6 found
+goto compare
+
+# The three symbol fields hold source pointer, length and target index plus one.
+:new
+le 331286 r9 bad
+store r9 r7
+store 1+r9 r6
+store 263587 3+r9
+:found
+load r1 r0
+eq r8 1 reference
+load r11 2+r9
+le 1 r11 bad
+load r11 24
+store 2+r9 1+r11
+goto tail
+:reference
+store 1+r3 2+r9
+:complete
+load r11 24
+store 24 1+r11
+set r3 5+r3
+:tail
+goto tailtest
+:tailspace
+set r0 1+r0
+load r1 r0
+:tailtest
+eq r1 32 tailspace
+eq r1 9 tailspace
+eq r1 13 tailspace
+eq r1 10 newline
+eq r1 35 comment
+goto bad
+:comment
+set r0 1+r0
+load r1 r0
+eq r1 10 newline
+le r1 127 comment
+goto bad
+:newline
+set r0 1+r0
+load r1 r0
+goto line
+:eof
+load r10 24
+le r10 0 bad
+eq r2 6 definitions
+eq r2 7 definitions
+eq r2 5 definitions
+goto bad
+
+# Reject undefined labels and labels past the final instruction.
+:definitions
+set r9 329126
+load r11 263587
+:check
+eq r9 r11 resolve
+load r6 2+r9
+le r6 0 bad
+le 1+r10 r6 bad
+set r9 3+r9
+goto check
+:resolve
+set r9 80
+
+# Replace each branch operand with the resolved zero-based operation index.
+:fixup
+eq r9 r3 bits
+load r11 r9
+le r11 2 skip
+le 6 r11 skip
+load r11 1+r9
+load r11 r11
+store 1+r9 -1+r11
+:skip
+set r9 5+r9
+goto fixup
+
+# Build the emitter's 31 powers of two in descending order.
+:bits
+set r9 62
+set r10 1
+:bit
+store r9 r10
+eq r9 32 done
+set r10 r10+r10
+set r9 -1+r9
+goto bit
+:done
+ok

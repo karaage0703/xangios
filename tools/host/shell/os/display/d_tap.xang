@@ -1,0 +1,169 @@
+# d_tap
+load r0 80
+load r1 81
+load r2 82
+load r3 48
+load r4 47
+load r5 46
+store 84 0
+store 85 0
+le r0 -1 done
+le 400 r0 done
+le r1 -1 done
+le 740 r1 done
+# During host composition only the two mode tabs may take a tap.
+eq r3 2 content
+le -58+r4 r1 content
+le -102+r4 r1 mode
+:content
+load r6 66001
+le 1 r6 done
+le r4 r1 dock
+le -52+r4 r1 keyboard
+le r1 49 head
+eq r3 2 lcd
+goto done
+:lcd
+le 0 r2 1
+goto done
+:head
+eq r3 0 done
+eq r3 2 nav
+le r0 269 done
+eq r3 1 5
+eq r3 5 8
+le 300 r0 7
+goto done
+:nav
+le r0 100 2
+le 290 r0 7
+goto done
+:mode
+le r0 15 done
+le r0 142 aiMode
+le r0 148 done
+le 282 r0 provider
+le 276 r0 done
+store 85 261
+store 84 10
+ok
+:provider
+le 384 r0 done
+load r6 66001
+le 1 r6 done
+store 85 263
+store 84 10
+ok
+:aiMode
+store 85 262
+store 84 10
+ok
+:keyboard
+le -8+r4 r1 done
+le r0 15 done
+load r7 52
+eq r7 9 conversion
+le 80 r0 skipKey_0
+:first
+load r7 50
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:skipKey_0
+le r0 85 done
+load r7 51
+eq r7 258 suggestions
+le 182 r0 skipKey_1
+:second
+load r7 51
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:skipKey_1
+le r0 187 done
+le 248 r0 skipKey_2
+load r7 52
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:skipKey_2
+le r0 253 done
+le 316 r0 skipKey_3
+load r7 53
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:skipKey_3
+le r0 321 done
+le 384 r0 skipKey_4
+load r7 54
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:skipKey_4
+goto done
+:suggestions
+# The 6-pixel gaps and any unused slots are inert.
+le r0 181 second
+le r0 187 done
+le r0 283 middle
+le r0 289 done
+le 384 r0 done
+load r7 53
+goto pick
+:middle
+load r7 52
+:pick
+eq r7 0 done
+store 85 r7
+store 84 10
+ok
+:conversion
+# Shorten, lengthen, next candidate, then the regular clause/commit/cancel keys.
+le r0 61 first
+le r0 67 done
+le r0 113 second
+le r0 119 done
+le 182 r0 skipKey_1
+store 85 32
+store 84 10
+ok
+:dock
+le r5 r1 done
+le r0 15 done
+le 384 r0 done
+le r0 325 9
+le 372 r0 done
+le r1 -55+r5 done
+le -10+r5 r1 done
+goto 6
+:1
+store 84 1
+ok
+:2
+store 84 2
+ok
+:5
+store 84 5
+ok
+:6
+store 84 6
+ok
+:7
+store 84 7
+load r7 26
+store 26 1-r7
+ok
+:8
+store 84 8
+ok
+:9
+store 84 9
+ok
+:done
+ok

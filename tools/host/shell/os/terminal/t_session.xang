@@ -1,0 +1,58 @@
+# t_session
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+eq r0 4 erase
+le r2 -1 bad
+le 7 r2 bad
+le r3 -1 bad
+le 1+r2 r3 bad
+load r6 32
+le r6 -1 bad
+le 641 r6 bad
+load r6 673
+le r6 -1 bad
+le 1201 r6 bad
+store 28 r1
+eq r0 3 local
+eq r0 1 append
+eq r0 2 append
+goto bad
+:local
+eq r3 0 clean
+le 1 r1 clean
+set r5 847+1842*r3
+copy 13100 r5 1201
+copy 673 r5 1+r6
+store 27 0
+goto clean
+:append
+le r2 5 position
+copy 3890 2048 9210
+set r2 5
+eq r3 0 position
+set r3 -1+r3
+:position
+set r5 2048+1842*r2
+copy 13100 r5 1842
+copy 673 641+r5 1+r6
+load r6 32
+copy 32 r5 1+r6
+store 26 1+r2
+eq r4 0 check
+goto save
+:check
+eq r1 0 save
+set r3 1+r2
+:save
+store 27 r3
+:clean
+copy 13100 32 1842
+ok
+:erase
+copy 13100 24 13076
+ok
+:bad
+fail

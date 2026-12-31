@@ -1,0 +1,80 @@
+# device
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+load r5 29
+load r6 30
+load r7 31
+load r8 32
+load r9 33
+store 34 0
+store 35 1
+eq r0 7 after
+eq r0 1 poll
+eq r1 1 bad
+eq r0 6 control
+eq r0 3 tap
+eq r0 5 wheel
+eq r0 4 key
+eq r0 2 preedit
+eq r0 0 draw
+goto bad
+:poll
+eq r1 0 draw
+eq r9 0 infer
+goto switch
+:tap
+eq r2 0 draw
+le r2 5 event
+eq r2 6 submit
+eq r2 8 dismiss
+eq r2 10 ime
+goto draw
+:wheel
+store 28 r4+r3
+goto draw
+:after
+eq r5 1 monitor
+eq r1 1 reset
+eq r6 0 reset
+goto draw
+:monitor
+store 32 r7
+:reset
+store 28 0
+:draw
+store 35 0
+ok
+:infer
+store 34 1
+ok
+:switch
+store 34 2
+ok
+:event
+store 34 3
+ok
+:submit
+store 34 4
+ok
+:dismiss
+store 34 5
+ok
+:ime
+store 34 6
+ok
+:key
+store 34 7
+ok
+:preedit
+store 34 8
+store 35 0
+ok
+:control
+store 34 10
+ok
+:bad
+store 34 9
+ok

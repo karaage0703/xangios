@@ -1,0 +1,25 @@
+# Check the values produced by d_theme before selecting a layout.
+load r5 24
+le r5 -1 bad
+le 9 r5 bad
+load r5 25
+le r5 0 bad
+load r5 26
+le r5 0 bad
+load r5 27
+le r5 0 bad
+load r5 29
+eq r5 115 colors
+eq r5 116 colors
+goto bad
+:colors
+set r0 88
+:next
+load r1 r0
+le r1 -1 bad
+le 16777216 r1 bad
+set r0 1+r0
+le r0 96 next
+ok
+:bad
+fail

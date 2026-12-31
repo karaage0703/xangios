@@ -1,0 +1,487 @@
+# d_scene2
+set r10 2048
+set r11 2560
+copy 27000 r11 6
+set r11 6+r11
+store 42 0
+store 43 0
+load r9 4225
+store 49 r9
+load r0 4224
+load r1 12314
+set r2 660
+store 48 0
+load r9 40000
+le 1 r9 talk
+load r9 26
+eq r9 1 monitor
+le 1 r0 app
+le 1 r1 talk
+set r2 445
+copy 27006 r11 6
+set r11 6+r11
+copy 27012 r10 8
+set r10 8+r10
+copy 27027 r10 8
+set r10 8+r10
+copy 27035 r11 6
+set r11 6+r11
+copy 27049 r10 8
+set r10 8+r10
+copy 27057 r10 8
+set r10 8+r10
+copy 27111 r10 8
+set r10 8+r10
+copy 27154 r10 8
+set r10 8+r10
+copy 27194 r10 8
+set r10 8+r10
+copy 27235 r10 8
+set r10 8+r10
+copy 27289 r10 8
+set r10 8+r10
+copy 27311 r10 8
+set r10 8+r10
+set r2 496
+goto dock
+:talk
+store 48 1
+copy 27319 r10 8
+set r10 8+r10
+eq r0 0 fresh
+store 48 5
+copy 27334 r10 8
+set r10 8+r10
+goto chatHeader
+:fresh
+copy 27350 r10 8
+set r10 8+r10
+:chatHeader
+copy 27358 r11 6
+set r11 6+r11
+load r4 101
+le r4 72 talkHeight
+set r4 72
+:talkHeight
+set r3 574-r4
+set r7 2*r1
+set r8 0
+:total
+load r4 101+10*r7
+set r8 32+r8+r4
+set r7 -1+r7
+le 1 r7 total
+set r9 70+r8-r3
+le 0 r9 clamp
+set r9 0
+:clamp
+store 43 r9
+load r8 25
+le 0 r8 scrollUpper
+set r8 0
+:scrollUpper
+le r8 r9 align
+set r8 r9
+:align
+store 42 r8
+set r8 70-r9+r8
+set r7 1
+:pair
+load r4 101+10*r7
+load r5 102+10*r7
+load r6 100+10*r7
+set r9 r8
+le 64 r9 bubbleTop
+set r9 64
+:bubbleTop
+set r0 16+r8+r4
+le r0 r3 bubbleBottom
+set r0 r3
+:bubbleBottom
+le r0 r9 question
+:question
+copy 27368 r10 8
+store 2+r10 8+r8
+store 5+r10 r3
+set r10 8+r10
+copy 27376 r10 8
+store r10 r6
+store 2+r10 8+r8
+store 5+r10 r3
+set r10 8+r10
+set r8 32+r8+r4
+set r7 1+r7
+load r4 101+10*r7
+load r6 100+10*r7
+copy 27384 r10 8
+store r10 r6
+store 2+r10 8+r8
+store 5+r10 r3
+set r10 8+r10
+copy 27394 r10 8
+store 2+r10 8+r8
+store 5+r10 r3
+set r10 8+r10
+set r8 32+r8+r4
+set r7 1+r7
+le r7 2*r1 pair
+goto dock
+:app
+copy 27407 r10 8
+set r10 8+r10
+copy 27415 r10 8
+set r10 8+r10
+copy 27430 r10 8
+set r10 8+r10
+copy 27438 r11 6
+set r11 6+r11
+store 48 2
+copy 27444 r11 6
+set r11 6+r11
+copy 27450 r11 6
+set r11 6+r11
+copy 27456 r11 6
+set r11 6+r11
+load r9 101
+le 25 r9 dock
+copy 27462 r10 8
+set r10 8+r10
+goto dock
+:monitor
+store 48 4
+copy 27701 r10 8
+set r10 8+r10
+copy 27716 r10 8
+set r10 8+r10
+copy 27730 r10 8
+set r10 8+r10
+copy 27738 r11 6
+set r11 6+r11
+copy 27744 r10 8
+set r10 8+r10
+eq r0 1 app_1
+eq r0 2 app_2
+eq r0 3 app_3
+eq r0 4 app_4
+eq r0 6 app_6
+goto summary
+:app_1
+copy 27763 r10 8
+set r10 8+r10
+goto summary
+:app_2
+copy 27781 r10 8
+set r10 8+r10
+goto summary
+:app_3
+copy 27798 r10 8
+set r10 8+r10
+goto summary
+:app_4
+copy 27815 r10 8
+set r10 8+r10
+goto summary
+:app_6
+copy 27856 r10 8
+set r10 8+r10
+goto summary
+:summary
+copy 27864 r10 8
+set r10 8+r10
+copy 27893 r10 8
+set r10 8+r10
+set r7 0
+set r5 0
+set r8 0
+:cell
+set r6 256+16*r7
+copy 27901 r11 6
+store r11 15+r5
+store 1+r11 208+r8
+set r11 6+r11
+copy 27907 r10 8
+store r10 r6
+store 1+r10 18+r5
+store 2+r10 215+r8
+set r10 8+r10
+set r7 1+r7
+set r5 126+r5
+le r5 252 more
+set r5 0
+set r8 44+r8
+:more
+le r7 23 cell
+goto dock
+:dock
+load r9 64
+eq r9 1 end
+load r4 101
+le r4 72 height
+set r4 72
+:height
+set r2 24+r2-r4
+store 44 16
+store 45 326
+store 47 r2
+store 46 40+r2+r4
+store 50 0
+store 51 0
+store 52 0
+store 53 0
+store 54 0
+load r9 24
+eq r9 1 busy
+load r9 41400
+le 1 r9 error
+load r5 29
+load r6 30
+load r7 33
+eq r7 1 off_0
+:on_0
+eq r6 2 on_1
+store 50 113
+copy 27915 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+eq r5 0 latin
+copy 27924 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_0
+:latin
+copy 27935 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_0
+:off_0
+copy 27943 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 27949 r11 6
+store 1+r11 -51+r2
+set r11 6+r11
+copy 27958 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+:endKey_0
+load r9 42638
+eq r9 0 available
+store 51 264
+goto prompt
+:available
+load r9 42600
+eq r9 0 imeRow
+# Keep the input mode key. d_scene draws continuations in the other slots.
+store 51 258
+goto prompt
+:imeRow
+eq r7 1 off_1
+eq r6 0 off_1
+:on_1
+store 51 32
+copy 27966 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+eq r6 2 candidate
+copy 27975 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_1
+:candidate
+# Leave room for the two resize buttons added by d_scene.
+store 62 -6+r11
+store 63 r10
+store -6+r11 120
+store -4+r11 62
+copy 27987 r10 8
+store 1+r10 127
+store 2+r10 -52+r2
+set r10 8+r10
+load r8 640
+copy 27995 r10 8
+store 1+r10 151-4*r8
+store 2+r10 -32+r2
+set r10 8+r10
+goto endKey_1
+:off_1
+copy 28003 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28009 r11 6
+store 1+r11 -51+r2
+set r11 6+r11
+copy 28015 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+:endKey_1
+eq r7 1 off_2
+eq r6 2 on_2
+goto off_2
+:on_2
+store 52 9
+copy 28023 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28032 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_2
+:off_2
+copy 28040 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28046 r11 6
+store 1+r11 -51+r2
+set r11 6+r11
+copy 28052 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+:endKey_2
+eq r7 1 off_3
+eq r6 0 off_3
+:on_3
+store 53 13
+copy 28060 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28069 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_3
+:off_3
+copy 28077 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28083 r11 6
+store 1+r11 -51+r2
+set r11 6+r11
+copy 28089 r10 8
+store 2+r10 -42+r2
+set r10 8+r10
+:endKey_3
+eq r7 1 off_4
+eq r6 0 off_4
+:on_4
+store 54 27
+copy 28097 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28103 r10 8
+store r10 668
+store 2+r10 -42+r2
+set r10 8+r10
+goto endKey_4
+:off_4
+copy 28111 r11 6
+store 1+r11 -52+r2
+set r11 6+r11
+copy 28117 r11 6
+store 1+r11 -51+r2
+set r11 6+r11
+copy 28123 r10 8
+store r10 668
+store 2+r10 -42+r2
+set r10 8+r10
+:endKey_4
+goto prompt
+:busy
+copy 28139 r10 8
+load r9 42637
+eq r9 0 waiting
+store r10 42952
+:waiting
+store 2+r10 -34+r2
+set r10 8+r10
+goto prompt
+:error
+copy 28147 r10 8
+store 2+r10 -56+r2
+store 4+r10 -56+r2
+store 5+r10 r2
+set r10 8+r10
+:prompt
+copy 28155 r11 6
+store 1+r11 r2
+store 3+r11 40+r4
+set r11 6+r11
+copy 28161 r11 6
+store 1+r11 2+r2
+store 3+r11 36+r4
+set r11 6+r11
+copy 28167 r10 8
+store 2+r10 20+r2
+set r10 8+r10
+copy 28175 r11 6
+store 1+r11 -14+r2+r4
+set r11 6+r11
+copy 28187 r10 8
+store 2+r10 -4+r2+r4
+set r10 8+r10
+load r9 39000
+le 1 r9 typing
+copy 28195 r10 8
+store 2+r10 20+r2
+set r10 8+r10
+goto end
+:typing
+# Use the upper padding for the active reading. Tap targets stay put.
+load r5 52
+eq r5 0 draft
+set r2 10+r2
+:draft
+load r5 101
+set r3 20+r2+r4-r5
+# Keep the caret visible when the draft is taller than the input box.
+load r9 109
+le 20+r2 r3+r9 caret
+set r3 20+r2-r9
+:caret
+load r5 108
+copy 28203 55 6
+store 55 48+r5
+store 56 19+r3+r9
+copy 28209 r10 8
+store 2+r10 r3
+store 4+r10 20+r2
+store 5+r10 20+r2+r4
+set r10 8+r10
+load r6 27
+load r7 28
+le r7 r6 end
+load r6 105
+load r7 107
+set r8 20+r2-r3
+:underline
+le 20+r4+r2 r3+r8 end
+le r8 -1+r6 advanceRow
+le 1+r7 r8 end
+load r9 104
+eq r8 r6 lineStart
+set r9 0
+:lineStart
+load r5 106
+eq r8 r7 lineEnd
+set r5 264
+:lineEnd
+copy 28217 r11 6
+store r11 48+r9
+store 1+r11 22+r3+r8
+store 2+r11 r5-r9
+set r11 6+r11
+:advanceRow
+set r8 24+r8
+goto underline
+:end
+store 41 r11
+set r9 0
+:count
+le r10 2048+8*r9 finish
+set r9 1+r9
+goto count
+:finish
+store 40 r9
+load r9 48
+eq r9 2 lcd
+store 4224 0
+:lcd
+ok

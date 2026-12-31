@@ -1,0 +1,68 @@
+# checkpoint
+load r0 24
+eq r0 1 valid
+eq r0 2 valid
+goto bad
+:valid
+load r1 25
+le r1 1023 bad
+le 1025 r1 bad
+load r1 26
+le r1 26199 bad
+le 26201 r1 bad
+load r1 27
+le r1 -1 bad
+le 2 r1 bad
+load r1 28
+le r1 -1 bad
+le 641 r1 bad
+load r1 192
+le r1 -1 bad
+le 7 r1 bad
+load r1 193
+le r1 -1 bad
+le 1 r1 bad
+load r1 1114
+le r1 -1 bad
+le 7 r1 bad
+load r2 1114
+load r3 1115
+le r3 -1 bad
+le 1+r2 r3 bad
+set r4 0
+:next
+le r2 r4 copy
+set r5 3136+1842*r4
+load r1 r5
+le r1 -1 bad
+le 641 r1 bad
+load r1 641+r5
+le r1 -1 bad
+le 1201 r1 bad
+set r4 1+r4
+goto next
+:copy
+# A restored session can come from an older disk with different apps.
+# Keep its conversation, but skip the app state if that page is unavailable.
+load r5 192
+eq r5 0 restore
+eq r5 5 history
+load r6 31
+eq r6 0 history
+:restore
+copy 64 27928 1024
+:history
+copy 1112 28976 5
+le r2 0 question
+copy 3136 31000 1842*r2
+:question
+load r1 27
+store 29 r1
+load r1 28
+store 30 r1
+le r1 0 ok
+copy 27288 55152 r1
+:ok
+ok
+:bad
+fail

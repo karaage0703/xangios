@@ -1,0 +1,73 @@
+# a_edit
+goto init
+:scan
+le r7 r0 finish
+load r2 r0
+:compare
+load r3 r4+r1
+eq r2 r3 advance
+eq r1 0 skip
+load r1 -1+r5+r1
+goto compare
+:skip
+set r0 1+r0
+goto scan
+:advance
+set r1 1+r1
+set r0 1+r0
+eq r1 r8 found
+goto scan
+:found
+le 1 r9 ambiguous
+set r9 r0-r8
+load r1 -1+r5+r8
+goto scan
+:init
+load r8 0
+load r7 1
+load r10 2
+load r2 3
+set r4 24
+set r5 r4+r8
+set r6 r5+r8
+set r7 r6+r7
+set r11 r7+r10
+eq r2 3 delete
+eq r2 1 prefix
+copy r7 r11 r10
+store 4 r10
+ok
+:delete
+store 4 -1
+ok
+:prefix
+set r0 1
+:build
+le r8 r0 start
+load r2 r4+r0
+:retry
+load r3 r4+r1
+eq r2 r3 extend
+eq r1 0 save
+load r1 -1+r5+r1
+goto retry
+:extend
+set r1 1+r1
+:save
+store r5+r0 r1
+set r0 1+r0
+goto build
+:start
+set r0 r6
+set r1 0
+goto scan
+:finish
+eq r9 0 ambiguous
+copy r6 r11 r9-r6
+copy r7 r11+r9-r6 r10
+copy r9+r8 r11+r9-r6+r10 r7-r9-r8
+store 4 r7-r6-r8+r10
+ok
+:ambiguous
+store 4 -5
+ok

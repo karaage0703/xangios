@@ -1,0 +1,29 @@
+# t_reply
+store 24 0
+load r0 48
+le r0 0 end
+le 1201 r0 end
+load r1 32
+eq r1 4 chat
+goto end
+:chat
+load r1 33
+eq r1 99 8
+goto end
+:8
+load r1 34
+eq r1 104 11
+goto end
+:11
+load r1 35
+eq r1 97 14
+goto end
+:14
+load r1 36
+eq r1 116 17
+goto end
+:17
+store 24 1
+ok
+:end
+ok

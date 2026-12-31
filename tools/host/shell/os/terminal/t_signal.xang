@@ -1,0 +1,44 @@
+# t_signal
+load r0 81
+load r1 89
+store 89 2*r1
+eq r0 0 prompt
+store 81 1
+:prompt
+load r3 96
+le 641 r3 done
+:scan
+le r3 r4 finish
+set r4 1+r4
+load r5 96+r4
+le r5 8 content
+le r5 13 scan
+le r5 27 content
+le r5 32 scan
+eq r5 133 scan
+eq r5 160 scan
+eq r5 5760 scan
+le r5 8191 content
+le r5 8202 scan
+le r5 8231 content
+le r5 8233 scan
+eq r5 8239 scan
+eq r5 8287 scan
+eq r5 12288 scan
+:content
+set r7 r4
+le 1 r6 scan
+set r6 r4
+store 86 r5
+goto scan
+:finish
+eq r6 0 empty
+store 84 1
+copy 96+r6 97 1+r7-r6
+store 96 1+r7-r6
+goto done
+:empty
+store 96 0
+:done
+call 1
+ok

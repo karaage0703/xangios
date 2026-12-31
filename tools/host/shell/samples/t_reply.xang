@@ -1,0 +1,421 @@
+# t_reply
+store 24 0
+load r0 48
+le r0 0 end
+le 1201 r0 end
+load r1 32
+eq r1 4 chat
+eq r1 7 operate
+goto end
+:chat
+load r1 33
+eq r1 99 8
+goto end
+:8
+load r1 34
+eq r1 104 11
+goto end
+:11
+load r1 35
+eq r1 97 14
+goto end
+:14
+load r1 36
+eq r1 116 17
+goto end
+:17
+store 24 1
+ok
+:operate
+load r1 33
+eq r1 111 22
+goto end
+:22
+load r1 34
+eq r1 112 25
+goto end
+:25
+load r1 35
+eq r1 101 28
+goto end
+:28
+load r1 36
+eq r1 114 31
+goto end
+:31
+load r1 37
+eq r1 97 34
+goto end
+:34
+load r1 38
+eq r1 116 37
+goto end
+:37
+load r1 39
+eq r1 101 40
+goto end
+:40
+eq r0 5 word_home
+goto home
+:word_home
+load r1 49
+eq r1 47 45
+goto home
+:45
+load r1 50
+eq r1 104 48
+goto home
+:48
+load r1 51
+eq r1 111 51
+goto home
+:51
+load r1 52
+eq r1 109 54
+goto home
+:54
+load r1 53
+eq r1 101 57
+goto home
+:57
+goto ok
+:home
+eq r0 6 word_state
+goto state
+:word_state
+load r1 49
+eq r1 47 63
+goto state
+:63
+load r1 50
+eq r1 115 66
+goto state
+:66
+load r1 51
+eq r1 116 69
+goto state
+:69
+load r1 52
+eq r1 97 72
+goto state
+:72
+load r1 53
+eq r1 116 75
+goto state
+:75
+load r1 54
+eq r1 101 78
+goto state
+:78
+goto ok
+:state
+eq r0 5 word_calc
+goto calc
+:word_calc
+load r1 49
+eq r1 47 84
+goto calc
+:84
+load r1 50
+eq r1 99 87
+goto calc
+:87
+load r1 51
+eq r1 97 90
+goto calc
+:90
+load r1 52
+eq r1 108 93
+goto calc
+:93
+load r1 53
+eq r1 99 96
+goto calc
+:96
+goto ok
+:calc
+eq r0 7 word_lights
+goto lights
+:word_lights
+load r1 49
+eq r1 47 102
+goto lights
+:102
+load r1 50
+eq r1 108 105
+goto lights
+:105
+load r1 51
+eq r1 105 108
+goto lights
+:108
+load r1 52
+eq r1 103 111
+goto lights
+:111
+load r1 53
+eq r1 104 114
+goto lights
+:114
+load r1 54
+eq r1 116 117
+goto lights
+:117
+load r1 55
+eq r1 115 120
+goto lights
+:120
+goto ok
+:lights
+eq r0 6 word_lines
+goto lines
+:word_lines
+load r1 49
+eq r1 47 126
+goto lines
+:126
+load r1 50
+eq r1 108 129
+goto lines
+:129
+load r1 51
+eq r1 105 132
+goto lines
+:132
+load r1 52
+eq r1 110 135
+goto lines
+:135
+load r1 53
+eq r1 101 138
+goto lines
+:138
+load r1 54
+eq r1 115 141
+goto lines
+:141
+goto ok
+:lines
+eq r0 5 word_rise
+goto rise
+:word_rise
+load r1 49
+eq r1 47 147
+goto rise
+:147
+load r1 50
+eq r1 114 150
+goto rise
+:150
+load r1 51
+eq r1 105 153
+goto rise
+:153
+load r1 52
+eq r1 115 156
+goto rise
+:156
+load r1 53
+eq r1 101 159
+goto rise
+:159
+goto ok
+:rise
+eq r0 8 word_monitor
+goto monitor
+:word_monitor
+load r1 49
+eq r1 47 186
+goto monitor
+:186
+load r1 50
+eq r1 109 189
+goto monitor
+:189
+load r1 51
+eq r1 111 192
+goto monitor
+:192
+load r1 52
+eq r1 110 195
+goto monitor
+:195
+load r1 53
+eq r1 105 198
+goto monitor
+:198
+load r1 54
+eq r1 116 201
+goto monitor
+:201
+load r1 55
+eq r1 111 204
+goto monitor
+:204
+load r1 56
+eq r1 114 207
+goto monitor
+:207
+goto ok
+:monitor
+eq r0 6 word_reset
+goto reset
+:word_reset
+load r1 49
+eq r1 47 213
+goto reset
+:213
+load r1 50
+eq r1 114 216
+goto reset
+:216
+load r1 51
+eq r1 101 219
+goto reset
+:219
+load r1 52
+eq r1 115 222
+goto reset
+:222
+load r1 53
+eq r1 101 225
+goto reset
+:225
+load r1 54
+eq r1 116 228
+goto reset
+:228
+goto ok
+:reset
+eq r0 5 word_high
+goto high
+:word_high
+load r1 49
+eq r1 47 234
+goto high
+:234
+load r1 50
+eq r1 104 237
+goto high
+:237
+load r1 51
+eq r1 105 240
+goto high
+:240
+load r1 52
+eq r1 103 243
+goto high
+:243
+load r1 53
+eq r1 104 246
+goto high
+:246
+goto ok
+:high
+eq r0 4 word_low
+goto low
+:word_low
+load r1 49
+eq r1 47 252
+goto low
+:252
+load r1 50
+eq r1 108 255
+goto low
+:255
+load r1 51
+eq r1 111 258
+goto low
+:258
+load r1 52
+eq r1 119 261
+goto low
+:261
+goto ok
+:low
+eq r0 7 arg_move
+goto move
+:arg_move
+load r1 49
+eq r1 47 267
+goto move
+:267
+load r1 50
+eq r1 109 270
+goto move
+:270
+load r1 51
+eq r1 111 273
+goto move
+:273
+load r1 52
+eq r1 118 276
+goto move
+:276
+load r1 53
+eq r1 101 279
+goto move
+:279
+load r1 54
+eq r1 32 282
+goto move
+:282
+load r1 48+r0
+le r1 48 end
+le r1 57 ok
+goto end
+:move
+load r1 49
+eq r1 47 355
+goto end
+:355
+load r1 50
+eq r1 99 358
+goto end
+:358
+load r1 51
+eq r1 97 361
+goto end
+:361
+load r1 52
+eq r1 108 364
+goto end
+:364
+load r1 53
+eq r1 99 367
+goto end
+:367
+load r1 54
+eq r1 32 370
+goto end
+:370
+set r2 7
+load r1 48+r2
+eq r1 45 advance
+goto scan
+:advance
+set r2 1+r2
+:scan
+le r2 r0 char
+eq r3 0 end
+eq r4 0 end
+goto ok
+:char
+load r1 48+r2
+eq r1 43 op
+eq r1 45 op
+le r1 47 end
+le 58 r1 end
+set r3 1+r3
+le r3 3 advance
+goto end
+:op
+eq r3 0 end
+set r3 0
+set r4 1+r4
+le r4 12 advance
+goto end
+:ok
+store 24 6
+:end
+ok

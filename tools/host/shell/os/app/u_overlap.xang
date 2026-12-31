@@ -1,0 +1,38 @@
+# Rectangle 51 (zero based, default first) vs the most recent rectangle.
+# 45=contact began, 50=still overlapping. Remember the partner by draw order.
+store 45 0
+store 50 0
+load r8 31
+le r8 1 bad
+le 65 r8 bad
+load r9 51
+le r9 -1 bad
+le -1+r8 r9 bad
+load r0 256+5*r9
+load r1 257+5*r9
+load r2 258+5*r9
+load r3 259+5*r9
+load r4 251+5*r8
+load r5 252+5*r8
+load r6 253+5*r8
+load r7 254+5*r8
+le r2 0 done
+le r3 0 done
+le r6 0 done
+le r7 0 done
+le r0+r2 r4 done
+le r4+r6 r0 done
+le r1+r3 r5 done
+le r5+r7 r1 done
+store 50 1
+load r10 575+r8
+store 575+r8 1+r9
+eq r10 1+r9 same
+store 45 1
+:same
+ok
+:done
+store 575+r8 0
+ok
+:bad
+fail

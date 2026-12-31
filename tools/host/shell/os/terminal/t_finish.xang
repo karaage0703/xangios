@@ -1,0 +1,48 @@
+# t_finish
+load r0 26
+load r1 27
+load r2 29
+load r3 33
+le 1+r3 r1+r2 full
+eq r0 3 katakana
+goto combine
+:katakana
+set r4 0
+:loop
+le r2 r4 combine
+load r5 2200+r4
+le r5 12352 advance
+le 12439 r5 advance
+store 2200+r4 96+r5
+:advance
+set r4 1+r4
+goto loop
+:combine
+copy 1200 3800 r1
+copy 2200 3800+r1 r2
+store 44 r1+r2
+load r5 41
+eq r5 1 save
+eq r0 2 mark
+store 45 r1
+store 46 r1+r2
+ok
+:mark
+load r6 52
+load r7 53
+store 45 r1+r6
+store 46 r1+r7
+ok
+:save
+copy 2200 1200+r1 r2
+store 27 r1+r2
+store 26 0
+store 28 0
+store 29 0
+store 31 0
+store 45 r1+r2
+store 46 r1+r2
+ok
+:full
+store 48 4
+ok

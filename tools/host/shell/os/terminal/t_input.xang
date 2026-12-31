@@ -1,0 +1,139 @@
+# t_input
+# 4300 holds the entire committed text, 36 the suffix length in code points.
+# Edit only the left side. Preserve the old suffix address in 39 until output.
+load r0 24
+load r1 34
+load r2 35
+load r3 26
+load r4 4300
+load r5 29
+load r6 54
+load r8 36
+set r4 r4-r8
+store 39 4301+r4
+# 1123 is the size of the last literal insertion, or -1 while revising it.
+# Only an explicit shifted arrow immediately after insertion can reopen it.
+load r9 1123
+store 1123 0
+eq r1 6 start
+eq r1 7 end
+eq r1 4 draw
+eq r1 5 newline
+eq r3 2 converting
+# A shifted arrow can start conversion directly from the reading.
+load r7 32
+eq r7 0 cursor
+eq r3 1 route
+eq r0 37 reopen
+eq r0 39 reopen
+goto route
+:converting
+eq r9 -1 revising
+goto route
+:revising
+store 1123 -1
+goto route
+:reopen
+eq r3 0 direct
+goto cursor
+:direct
+le r9 0 cursor
+le 1+r4 r9 cursor
+load r7 25
+eq r7 0 cursor
+# Never take kanji, mixed text, a slash command or the older draft.
+load r7 4301
+eq r7 47 cursor
+set r10 r4-r9
+:kana
+le r4 r10 restore
+load r11 4301+r10
+eq r11 12540 more
+le r11 12352 cursor
+le 12439 r11 cursor
+:more
+set r10 1+r10
+goto kana
+:restore
+set r4 r4-r9
+copy 4301+r4 1700 r9
+store 28 r9
+store 26 1
+store 1123 -1
+goto prepare
+:cursor
+eq r0 37 left
+eq r0 39 right
+goto route
+# A selected draft collapses to either edge. Otherwise move one character.
+# Finish an active reading before moving, without submitting the draft.
+:start
+store 47 -2
+goto move
+:end
+store 47 2
+goto move
+:left
+store 47 -1
+goto move
+:right
+store 47 1
+:move
+eq r3 0 draw
+set r0 13
+goto prepare
+:draw
+set r0 -4
+goto prepare
+:newline
+store 55 10
+store 54 1
+set r6 1
+goto paste
+:route
+eq r0 -2 replace
+eq r0 8 erase
+eq r0 46 delete
+eq r0 -5 literal
+eq r0 -1 insert
+goto prepare
+:delete
+eq r8 0 prepare
+store 36 -1+r8
+store 39 4302+r4
+goto prepare
+:erase
+eq r3 0 previous
+goto prepare
+:previous
+eq r4 0 prepare
+copy 4300+r4 1200 1
+store 27 1
+set r4 -1+r4
+goto prepare
+:insert
+eq r2 1 prepare
+:literal
+le 421 r6 paste
+store 1123 r6
+:paste
+set r0 -5
+set r7 420-r5
+goto split
+:replace
+store 36 0
+set r4 0
+set r7 420
+:split
+le r6 r7 prepare
+store 37 r6-r7
+set r6 r7
+:prepare
+le 421 r6 bad
+store 4300 r4
+store 24 r0
+store 30 r6
+copy 55 2700 r6
+ok
+:bad
+fail

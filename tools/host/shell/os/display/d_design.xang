@@ -1,0 +1,146 @@
+# d_design
+load r7 100
+load r8 101
+load r9 102
+set r0 0
+set r1 264
+load r3 r9
+:66850_264__next
+le r3 r0 66850_264__end
+load r2 1+r9+r0
+set r1 -8+r1
+le r2 127 66850_264__ascii
+set r1 -8+r1
+:66850_264__ascii
+le r1 -1 66850_264__end
+store 66851+r0 r2
+set r0 1+r0
+goto 66850_264__next
+:66850_264__end
+store 66850 r0
+load r0 29
+eq r0 116 terminal
+load r0 r8
+eq r0 7 check
+goto custom
+:check
+load r0 1+r8
+eq r0 120 1
+goto custom
+:1
+load r0 2+r8
+eq r0 97 2
+goto custom
+:2
+load r0 3+r8
+eq r0 110 3
+goto custom
+:3
+load r0 4+r8
+eq r0 103 4
+goto custom
+:4
+load r0 5+r8
+eq r0 105 5
+goto custom
+:5
+load r0 6+r8
+eq r0 79 6
+goto custom
+:6
+load r0 7+r8
+eq r0 83 7
+goto custom
+:7
+store 66000 0
+ok
+:custom
+store 66000 1
+set r0 0
+set r1 340
+load r3 r8
+:66700_340__next
+le r3 r0 66700_340__end
+load r2 1+r8+r0
+set r1 -8+r1
+le r2 127 66700_340__ascii
+set r1 -8+r1
+:66700_340__ascii
+le r1 -1 66700_340__end
+store 66701+r0 r2
+set r0 1+r0
+goto 66700_340__next
+:66700_340__end
+store 66700 r0
+set r0 0
+set r1 238
+load r3 r8
+:66750_238__next
+le r3 r0 66750_238__end
+load r2 1+r8+r0
+set r1 -8+r1
+le r2 127 66750_238__ascii
+set r1 -8+r1
+:66750_238__ascii
+le r1 -1 66750_238__end
+store 66751+r0 r2
+set r0 1+r0
+goto 66750_238__next
+:66750_238__end
+store 66750 r0
+ok
+:terminal
+store 66000 2
+set r0 0
+set r1 256
+load r3 r8
+:66700_256__next
+le r3 r0 66700_256__end
+load r2 1+r8+r0
+set r1 -8+r1
+le r2 127 66700_256__ascii
+set r1 -8+r1
+:66700_256__ascii
+le r1 -1 66700_256__end
+store 66701+r0 r2
+set r0 1+r0
+goto 66700_256__next
+:66700_256__end
+store 66700 r0
+store 66751 67
+store 66752 58
+store 66753 62
+store 66754 32
+set r0 0
+set r1 206
+load r3 r8
+:66750_238_C__next
+le r3 r0 66750_238_C__end
+load r2 1+r8+r0
+set r1 -8+r1
+le r2 127 66750_238_C__ascii
+set r1 -8+r1
+:66750_238_C__ascii
+le r1 -1 66750_238_C__end
+store 66755+r0 r2
+set r0 1+r0
+goto 66750_238_C__next
+:66750_238_C__end
+store 66750 4+r0
+set r0 0
+set r1 352
+load r3 r7
+:66800_352__next
+le r3 r0 66800_352__end
+load r2 1+r7+r0
+set r1 -8+r1
+le r2 127 66800_352__ascii
+set r1 -8+r1
+:66800_352__ascii
+le r1 -1 66800_352__end
+store 66801+r0 r2
+set r0 1+r0
+goto 66800_352__next
+:66800_352__end
+store 66800 r0
+ok

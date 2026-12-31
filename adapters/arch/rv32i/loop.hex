@@ -1,0 +1,35 @@
+03260500  # 00  lw     a2, 0(a0)
+93060000  # 04  mv     a3, zero
+930a8001  # 08  addi   s5, zero, 0x18
+130ba02a  # 0c  addi   s6, zero, 0x2aa
+630c0606  # 10  beqz   a2, 0x78
+636acb06  # 14  bltu   s6, a2, 0x74
+638ac606  # 18  beq    a3, a2, 0x74
+13971600  # 1c  slli   a4, a3, 1
+3307d700  # 20  add    a4, a4, a3
+13171700  # 24  slli   a4, a4, 1
+3307a700  # 28  add    a4, a4, a0
+83574700  # 2c  lhu    a5, 4(a4)
+03586700  # 30  lhu    a6, 6(a4)
+83588700  # 34  lhu    a7, 8(a4)
+63f85705  # 38  bgeu   a5, s5, 0x50
+63765805  # 3c  bgeu   a6, s5, 0x4c
+63f41605  # 40  bgeu   a3, a7, 0x48
+63621605  # 44  bltu   a2, a7, 0x44
+93972700  # 48  slli   a5, a5, 2
+b387b700  # 4c  add    a5, a5, a1
+03a90700  # 50  lw     s2, 0(a5)
+13182800  # 54  slli   a6, a6, 2
+3308b800  # 58  add    a6, a6, a1
+83290800  # 5c  lw     s3, 0(a6)
+338a2941  # 60  sub    s4, s3, s2
+b3cb2901  # 64  xor    s7, s3, s2
+33cc4901  # 68  xor    s8, s3, s4
+b3fb8b01  # 6c  and    s7, s7, s8
+63cc0b00  # 70  bltz   s7, 0x18
+23204801  # 74  sw     s4, 0(a6)
+93861600  # 78  addi   a3, a3, 1
+e34e40f9  # 7c  bgtz   s4, -0x64
+93860800  # 80  mv     a3, a7
+e30a00f8  # 84  beqz   zero, -0x6c
+73001000  # 88  ebreak

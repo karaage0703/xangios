@@ -1,0 +1,26 @@
+# Route textual commands. Button and touch operations already have an event.
+load r0 132
+load r1 1024
+store 8192 0
+store 8193 3
+eq r1 0 source
+store 8193 2
+:source
+eq r0 0 command
+goto dispatch
+:command
+load r2 1026
+le 641 r2 long
+copy 1027 256 r2
+store 256+r2 -1
+store 8192 1
+call 1
+call 2
+:dispatch
+call 3
+copy 8194 1024 529
+call 4
+ok
+:long
+store 8193 0
+ok

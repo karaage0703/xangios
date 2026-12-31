@@ -1,0 +1,79 @@
+# user
+load r0 768
+le r0 0 builtin
+eq r0 8 _version
+goto next__version
+:_version
+load r1 769
+eq r1 47 _version_0
+goto next__version
+:_version_0
+load r1 770
+eq r1 118 _version_1
+goto next__version
+:_version_1
+load r1 771
+eq r1 101 _version_2
+goto next__version
+:_version_2
+load r1 772
+eq r1 114 _version_3
+goto next__version
+:_version_3
+load r1 773
+eq r1 115 _version_4
+goto next__version
+:_version_4
+load r1 774
+eq r1 105 _version_5
+goto next__version
+:_version_5
+load r1 775
+eq r1 111 _version_6
+goto next__version
+:_version_6
+load r1 776
+eq r1 110 _version_7
+goto next__version
+:_version_7
+store 25 4
+ok
+:next__version
+eq r0 7 _source
+goto next__source
+:_source
+load r1 769
+eq r1 47 _source_0
+goto next__source
+:_source_0
+load r1 770
+eq r1 115 _source_1
+goto next__source
+:_source_1
+load r1 771
+eq r1 111 _source_2
+goto next__source
+:_source_2
+load r1 772
+eq r1 117 _source_3
+goto next__source
+:_source_3
+load r1 773
+eq r1 114 _source_4
+goto next__source
+:_source_4
+load r1 774
+eq r1 99 _source_5
+goto next__source
+:_source_5
+load r1 775
+eq r1 101 _source_6
+goto next__source
+:_source_6
+store 25 5
+ok
+:next__source
+store 25 6
+ok
+:builtin
+ok

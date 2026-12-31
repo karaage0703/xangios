@@ -1,0 +1,25 @@
+# a_compare
+goto init
+:loop
+load r2 r0
+load r3 r0+r1
+eq r2 r3 next
+:different
+store 3 1
+ok
+:next
+set r0 -1+r0
+le 24 r0 loop
+:same
+store 3 0
+ok
+:init
+load r2 0
+load r3 1
+eq r2 r3 length
+goto different
+:length
+le r2 0 same
+load r1 2
+set r0 23+r1
+goto loop

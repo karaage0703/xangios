@@ -1,0 +1,4 @@
+# Run the reader in slot 1 and the emitter in slot 2. Either can reject the build.
+call 1
+call 2
+ok

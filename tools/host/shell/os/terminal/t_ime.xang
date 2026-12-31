@@ -1,0 +1,56 @@
+# t_ime
+call 5
+call 1
+load r4 48
+eq r4 4 done
+load r0 40
+eq r0 0 compose
+load r1 28
+store 5024 r1
+store 5025 -1+r0
+copy 1700 7000 r1
+call 2
+load r1 5026
+load r2 42
+eq r2 1 convert
+copy 7500 2200 r1
+store 29 r1
+goto compose
+:convert
+store 18223 r1
+copy 7500 18327 r1
+copy 31 18224 1
+load r3 43
+eq r3 1 decode
+copy 3200 24199 420
+# Restore the reading span and manually fixed boundaries for this draft.
+copy 700 24699 423
+copy 49 18225 1
+:decode
+call 3
+# Before Space, resolve the first clause before applying the requested
+# adjustment. Its end is a kana offset even when the raw input ends in n.
+load r3 43
+eq r3 0 result
+load r3 49
+eq r3 0 result
+store 18225 r3
+call 3
+:result
+copy 24699 700 423
+copy 18226 50 1
+copy 18227 49 1
+copy 18228 51 1
+copy 18229 29 1
+copy 18230 31 1
+copy 18231 52 1
+copy 18232 53 1
+load r1 29
+copy 22199 2200 r1
+load r1 50
+copy 24199 3200 r1
+:compose
+call 4
+:done
+call 6
+ok

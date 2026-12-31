@@ -1,0 +1,213 @@
+# t_dispatch
+load r0 128
+load r1 26
+load r2 27
+load r3 132
+load r4 24
+load r5 25
+store 135 0
+store 136 0
+eq r3 2 home
+eq r3 1 touch
+le 3 r3 unavailable
+eq r1 1 state
+eq r1 2 reset
+eq r1 3 move
+eq r1 4 high
+eq r1 5 low
+le 6 r1 unknown
+eq r4 2 open
+eq r4 3 calculate
+eq r4 4 home
+eq r4 5 monitor
+goto unknown
+:monitor
+eq r0 0 unavailable
+store 136 1
+goto state
+:home
+store 128 0
+store 137 0
+ok
+:open
+eq r5 0 menu
+le 5 r5 unavailable
+set r0 r5
+:resume
+copy 876+24*r0 0 24
+load r10 18
+eq r10 0 reset
+eq r0 4 checkDisplay
+goto paint
+:checkDisplay
+load r10 8
+eq r10 3 keyOverflow
+goto paint
+:reset
+le r0 0 unavailable
+le 5 r0 unavailable
+copy 224 0 24
+store 1 -1
+store 2 1
+set r9 0
+goto play
+:menu
+copy 224 0 24
+store 1 -1
+store 2 1
+set r0 6
+goto paint
+:move
+le r0 0 unavailable
+le 3 r0 unavailable
+set r9 r2
+goto step
+:high
+eq r0 3 highKey
+goto unavailable
+:highKey
+set r9 1
+goto step
+:low
+eq r0 3 lowKey
+goto unavailable
+:lowKey
+set r9 2
+goto step
+:step
+copy 192 0 24
+goto play
+:touch
+eq r0 0 unavailable
+copy 192 0 24
+copy 133 19 2
+eq r0 4 calcTouch
+call 4
+goto touched
+:calcTouch
+call 7
+:touched
+load r10 18
+eq r10 0 home
+eq r0 6 pick
+load r9 3
+le r9 -1 invalid
+goto play
+:pick
+set r0 r10
+goto resume
+:play
+store 3 r9
+copy 131 4 1
+eq r0 1 play_lights
+eq r0 2 play_lines
+eq r0 3 play_rise
+eq r0 4 play_calc
+fail
+:play_lights
+call 1
+load r10 6
+eq r10 1 invalid
+goto save
+:play_lines
+call 2
+load r10 6
+eq r10 1 invalid
+goto save
+:play_rise
+call 3
+load r10 6
+eq r10 1 invalid
+goto save
+:play_calc
+call 6
+load r10 8
+eq r10 3 keyOverflow
+goto save
+:keyOverflow
+store 135 4
+goto save
+:calculate
+copy 224 0 24
+store 1 -1
+store 2 1
+set r0 4
+call 6
+set r8 64
+load r9 r8
+eq r9 45 leading
+goto read
+:leading
+store 3 1
+call 6
+:read
+le 127 r8 unknown
+load r9 r8
+eq r9 -1 equals
+eq r9 43 plus
+eq r9 45 minus
+le r9 47 unknown
+le 58 r9 unknown
+store 3 -47+r9
+goto press
+:plus
+store 3 11
+goto press
+:minus
+store 3 12
+goto press
+:equals
+store 3 13
+goto press
+:press
+call 6
+load r10 8
+eq r10 3 overflow
+eq r9 -1 save
+set r8 1+r8
+goto read
+:save
+store 18 r0
+copy 0 876+24*r0 24
+:paint
+store 128 r0
+copy 0 192 24
+store 21 0
+set r8 0
+:rect
+le 17 r8 broken
+eq r0 4 calcView
+call 5
+goto emit
+:calcView
+call 8
+:emit
+load r10 19
+eq r10 0 finish
+store 140+r8 r10
+set r8 1+r8
+goto rect
+:finish
+store 137 r8
+ok
+:broken
+fail
+:state
+eq r0 4 calcState
+ok
+:calcState
+load r10 200
+eq r10 3 overflow
+ok
+:invalid
+store 135 3
+ok
+:overflow
+store 135 4
+ok
+:unknown
+store 135 7
+ok
+:unavailable
+store 135 8
+ok

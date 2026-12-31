@@ -1,0 +1,23 @@
+# Reject invalid candidate indexes before feeding romaji into kana conversion.
+load r0 27
+le r0 -1 bad
+le 421 r0 bad
+:choice
+eq r0 0 decode
+set r0 -1+r0
+load r1 22000+r0
+le r1 -2 bad
+le 10001 r1 bad
+goto choice
+:decode
+store 25 1
+call 1
+load r0 26
+le r0 -1 bad
+le 421 r0 bad
+store 16024 r0
+copy 2500 16128 r0
+call 2
+ok
+:bad
+fail
