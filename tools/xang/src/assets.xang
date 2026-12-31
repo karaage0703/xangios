@@ -1,0 +1,94 @@
+# Read 96 xang ports: operation, RGB, five operands, reserved. Skip disabled slots.
+store 173824 896
+store 1999902 1
+set r0 0
+:row
+set r1 128+8*r0
+load r3 r1
+store 1999904+r0 0
+eq r3 0 next
+le r3 -1 bad
+le 7 r3 bad
+load r7 1+r1
+le r7 -1 bad
+le 16777216 r7 bad
+store 1999904+r0 r7
+store 1999902 2+r0
+set r2 174196+8*r0
+store r2 -1+r3
+store 1+r2 2+r1
+store 2+r2 3+r1
+store 3+r2 4+r1
+store 4+r2 5+r1
+store 5+r2 6+r1
+set r5 1965342+360*r0
+store 6+r2 r5
+store r5 1+r0
+copy r5 1+r5 1
+copy r5 2+r5 2
+copy r5 4+r5 4
+copy r5 8+r5 8
+copy r5 16+r5 16
+copy r5 32+r5 32
+copy r5 64+r5 64
+copy r5 128+r5 128
+copy r5 256+r5 104
+le r3 4 next
+load r7 5+r1
+le r7 0 bad
+le 181 r7 bad
+load r4 174963+r7
+eq r4 0 bad
+set r2 1940190+262*r0
+store 174203+8*r0 r2
+store -1+r2+r7 180+r2
+set r2 180+r2
+set r6 0
+set r9 0
+eq r3 6 digits
+load r5 4+r1
+le r5 39 bad
+le 128 r5 bad
+load r10 r5
+le r10 -1 bad
+le 81 r10 bad
+le 128 r5+r10 bad
+:char
+eq r6 r10 center
+load r7 1+r5+r6
+set r8 11+r4
+:lookup
+load r11 r8
+le r11 -1 bad
+eq r11 r7 glyph
+le r7 r11 bad
+set r8 2+r8
+goto lookup
+:glyph
+load r11 1+r8
+store 1+r2+r6 r11
+load r11 r11
+set r9 r9+r11
+set r6 1+r6
+goto char
+:center
+le 32768 r9 bad
+copy 175144+r9 r2 1
+store 1+r2+r6 0
+goto next
+:digits
+copy r4 r2 11
+load r7 1+r4
+load r7 r7
+:width
+le 32768 r9 bad
+copy 175144+r9 11+r2+r6 1
+set r9 r9+r7
+set r6 1+r6
+le r6 11 width
+:next
+set r0 1+r0
+le 1+r0 96 row
+ok
+:bad
+fail

@@ -1,0 +1,24 @@
+# Clock: 46=period in ticks. 47=phase 48=elapsed periods 49=pulse.
+store 49 0
+load r0 24
+eq r0 2 tick
+ok
+:tick
+load r1 30
+eq r1 0 done
+load r2 46
+le r2 0 bad
+load r3 47
+set r3 1+r3
+le r2 r3 elapsed
+store 47 r3
+ok
+:elapsed
+store 47 0
+load r4 48
+store 48 1+r4
+store 49 1
+:done
+ok
+:bad
+fail

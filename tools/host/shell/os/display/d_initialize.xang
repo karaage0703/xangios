@@ -1,0 +1,234 @@
+# d_initialize
+load r0 66000
+load r3 24
+eq r0 0 0
+eq r0 1 1
+eq r0 2 2
+fail
+:0
+copy 69000 27000 3303
+set r1 27006
+:logo_6
+load r2 r1
+load r2 88+r2
+store r1 r2
+set r1 1+r1
+le r1 28685 logo_6
+set r1 28692
+:logo_1692
+load r2 r1
+load r2 88+r2
+store r1 r2
+set r1 1+r1
+le r1 29363 logo_1692
+le 6 r3 0_2484
+store 29484 r3
+:0_2484
+le 5 r3 0_2490
+store 29490 r3
+:0_2490
+le 5 r3 0_2531
+store 29531 r3
+:0_2531
+le 5 r3 0_2551
+store 29551 r3
+:0_2551
+le 5 r3 0_2571
+store 29571 r3
+:0_2571
+le 5 r3 0_2591
+store 29591 r3
+:0_2591
+le 5 r3 0_2611
+store 29611 r3
+:0_2611
+le 5 r3 0_2631
+store 29631 r3
+:0_2631
+le 5 r3 0_2651
+store 29651 r3
+:0_2651
+le 5 r3 0_2671
+store 29671 r3
+:0_2671
+le 5 r3 0_2699
+store 29699 r3
+:0_2699
+le 5 r3 0_2716
+store 29716 r3
+:0_2716
+le 4 r3 0_2946
+store 29946 r3
+:0_2946
+le 5 r3 0_2960
+store 29960 r3
+:0_2960
+le 5 r3 0_2988
+store 29988 r3
+:0_2988
+le 4 r3 0_2994
+store 29994 r3
+:0_2994
+le 5 r3 0_3011
+store 30011 r3
+:0_3011
+le 5 r3 0_3048
+store 30048 r3
+:0_3048
+le 4 r3 0_3054
+store 30054 r3
+:0_3054
+le 5 r3 0_3068
+store 30068 r3
+:0_3068
+le 5 r3 0_3085
+store 30085 r3
+:0_3085
+le 4 r3 0_3091
+store 30091 r3
+:0_3091
+le 5 r3 0_3105
+store 30105 r3
+:0_3105
+le 5 r3 0_3122
+store 30122 r3
+:0_3122
+le 4 r3 0_3128
+store 30128 r3
+:0_3128
+le 5 r3 0_3142
+store 30142 r3
+:0_3142
+le 5 r3 0_3156
+store 30156 r3
+:0_3156
+le 4 r3 0_3162
+store 30162 r3
+:0_3162
+le 6 r3 0_3200
+store 30200 r3
+:0_3200
+le 5 r3 0_3206
+store 30206 r3
+:0_3206
+le 5 r3 0_3220
+store 30220 r3
+:0_3220
+goto strips
+:1
+copy 72303 27000 955
+le 6 r3 1_136
+store 27136 r3
+:1_136
+le 5 r3 1_142
+store 27142 r3
+:1_142
+le 5 r3 1_183
+store 27183 r3
+:1_183
+le 5 r3 1_203
+store 27203 r3
+:1_203
+le 5 r3 1_223
+store 27223 r3
+:1_223
+le 5 r3 1_243
+store 27243 r3
+:1_243
+le 5 r3 1_263
+store 27263 r3
+:1_263
+le 5 r3 1_283
+store 27283 r3
+:1_283
+le 5 r3 1_303
+store 27303 r3
+:1_303
+le 5 r3 1_323
+store 27323 r3
+:1_323
+le 5 r3 1_351
+store 27351 r3
+:1_351
+le 5 r3 1_368
+store 27368 r3
+:1_368
+le 4 r3 1_598
+store 27598 r3
+:1_598
+le 5 r3 1_612
+store 27612 r3
+:1_612
+le 5 r3 1_640
+store 27640 r3
+:1_640
+le 4 r3 1_646
+store 27646 r3
+:1_646
+le 5 r3 1_663
+store 27663 r3
+:1_663
+le 5 r3 1_700
+store 27700 r3
+:1_700
+le 4 r3 1_706
+store 27706 r3
+:1_706
+le 5 r3 1_720
+store 27720 r3
+:1_720
+le 5 r3 1_737
+store 27737 r3
+:1_737
+le 4 r3 1_743
+store 27743 r3
+:1_743
+le 5 r3 1_757
+store 27757 r3
+:1_757
+le 5 r3 1_774
+store 27774 r3
+:1_774
+le 4 r3 1_780
+store 27780 r3
+:1_780
+le 5 r3 1_794
+store 27794 r3
+:1_794
+le 5 r3 1_808
+store 27808 r3
+:1_808
+le 4 r3 1_814
+store 27814 r3
+:1_814
+le 6 r3 1_852
+store 27852 r3
+:1_852
+le 5 r3 1_858
+store 27858 r3
+:1_858
+le 5 r3 1_872
+store 27872 r3
+:1_872
+goto strips
+:2
+copy 73258 27000 1223
+goto strips
+:strips
+set r1 0
+:color
+load r2 88+r1
+set r3 43000+400*r1
+store r3 r2
+copy r3 1+r3 1
+copy r3 2+r3 2
+copy r3 4+r3 4
+copy r3 8+r3 8
+copy r3 16+r3 16
+copy r3 32+r3 32
+copy r3 64+r3 64
+copy r3 128+r3 128
+copy r3 256+r3 144
+set r1 1+r1
+le r1 8 color
+ok

@@ -1,0 +1,375 @@
+# One render tick. Select the scene, rasterize, pass the panel state to
+# the LCD device window, and compose all text and controls in the framebuffer.
+# 55..60 contain a separate caret rectangle. Zero width means no caret.
+store 57 0
+call 4
+call 5
+# Display port 64: regular terminal, app without keyboard, source excerpt.
+load r0 64
+eq r0 2 source
+call 6
+load r0 66000
+eq r0 0 standard
+eq r0 1 named
+eq r0 2 terminal
+fail
+:standard
+call 1
+goto raster
+:named
+call 2
+goto raster
+:terminal
+call 3
+:raster
+load r0 64
+eq r0 1 paintScene
+# IME and AI conversion share the same kana/Latin key and input buffer.
+# Keep the mode selector above the keyboard, clear of the sample LCD.
+load r0 48
+eq r0 2 keyboard
+load r0 40
+load r1 41
+load r2 47
+load r3 42639
+eq r3 1 offline
+load r3 42635
+set r4 0
+:mode
+set r5 2048+8*r0
+# Mode 1 (AI) on the left, mode 0 (IME) on the right. See d_tap.
+set r6 149-133*r4
+store r1 r6
+store 1+r1 -102+r2
+store 2+r1 127
+store 3+r1 44
+store 4+r1 43400
+store 5+r1 4
+store r5 42800+16*r4
+store 1+r5 52+r6-12*r4
+store 2+r5 -92+r2
+store 3+r5 72
+store 4+r5 -102+r2
+store 5+r5 -58+r2
+store 6+r5 1
+eq r3 r4 activeMode
+goto modeNext
+:activeMode
+store 4+r1 43800
+store 6+r5 4
+:modeNext
+set r0 1+r0
+set r1 6+r1
+set r4 1+r4
+eq r4 1 mode
+set r5 2048+8*r0
+# A separate conversation for each model. F4 also switches.
+store r1 282
+store 1+r1 -102+r2
+store 2+r1 102
+store 3+r1 44
+store 4+r1 43400
+store 5+r1 4
+set r1 6+r1
+store r5 42832
+load r6 42832
+store 1+r5 333-4*r6
+store 2+r5 -92+r2
+store 3+r5 76
+store 4+r5 -102+r2
+store 5+r5 -58+r2
+store 6+r5 1
+store 40 1+r0
+store 41 r1
+goto keyboard
+# Local-only shells show the command hint instead of AI controls.
+:offline
+set r5 2048+8*r0
+store r5 42832
+store 1+r5 16
+store 2+r5 -92+r2
+store 3+r5 368
+store 4+r5 -102+r2
+store 5+r5 -58+r2
+store 6+r5 3
+store 40 1+r0
+:keyboard
+load r0 51
+eq r0 264 generating
+eq r0 258 suggestions
+load r0 52
+eq r0 9 resize
+goto paintScene
+# Keep typing and the kana key available. This row cannot be tapped.
+:generating
+store 51 0
+load r0 40
+load r2 47
+set r5 2048+8*r0
+store r5 42968
+store 1+r5 95
+store 2+r5 -42+r2
+store 3+r5 280
+store 4+r5 -52+r2
+store 5+r5 -8+r2
+store 6+r5 3
+store 40 1+r0
+goto paintScene
+:suggestions
+# 42600: count, one-based choice, three suffixes of up to ten characters.
+# Use the reserved line inside the prompt for the keyboard legend.
+load r0 40
+load r1 41
+load r2 47
+load r3 42600
+load r4 42601
+set r5 2048+8*r0
+load r7 66001
+le 1 r7 previewLegend
+store r5 42640
+load r7 42636
+eq r7 0 selection
+store r5 42912
+:selection
+eq r4 0 legend
+store r5 42720
+goto legend
+:previewLegend
+# Leave selection and commit to the host IME until composition ends.
+store r5 42760
+set r4 -1
+store 51 0
+:legend
+store 1+r5 30
+store 2+r5 2+r2
+store 3+r5 288
+store 4+r5 r2
+store 5+r5 22+r2
+store 6+r5 5
+set r6 0
+:suggestion
+set r5 8+r5
+eq r4 -1 drawSlot
+store 51+r6 258+r6
+:drawSlot
+set r7 86+102*r6
+store r1 r7
+store 1+r1 -52+r2
+store 2+r1 96
+store 3+r1 44
+store 4+r1 43400
+store 5+r1 4
+store 6+r5 1
+eq r4 1+r6 highlight
+goto label
+:highlight
+store 4+r1 43800
+store 6+r5 4
+:label
+# Show a short completed prompt in full, otherwise only the added text.
+set r8 42602+11*r6
+load r9 r8
+load r10 42856+11*r6
+le 5 r10 suffix
+le 11 r9+r10 suffix
+eq r10 0 suffix
+# A line break in the original prompt would displace the continuation.
+set r11 r10
+:singleLine
+load r7 42856+11*r6+r11
+eq r7 10 suffix
+set r11 -1+r11
+le 1 r11 singleLine
+set r11 42680+11*r6
+store r11 r9+r10
+copy 42857+11*r6 1+r11 r10
+copy 1+r8 1+r11+r10 r9
+set r8 r11
+set r9 r9+r10
+:suffix
+load r7 r1
+store r5 r8
+store 3+r5 80
+store 4+r5 -52+r2
+store 5+r5 -8+r2
+set r10 0
+:width
+load r11 r8+r9
+set r10 4+r10
+le r11 127 measured
+set r10 4+r10
+:measured
+set r9 -1+r9
+le 1 r9 width
+le 41 r10 wrap
+store 1+r5 48+r7-r10
+store 2+r5 -42+r2
+goto advance
+:wrap
+store 1+r5 8+r7
+store 2+r5 -54+r2
+:advance
+set r1 6+r1
+set r6 1+r6
+le 1+r6 r3 suggestion
+store 40 1+r0+r6
+store 41 r1
+goto paintScene
+:resize
+# In conversion mode, reuse the skin's candidate rectangle and text style.
+# 35..37 hold the selected reading span and the full reading length.
+load r0 35
+load r1 36
+load r2 37
+# Show the actual reading above the result. Two different readings can
+# produce equally wide kanji. Keep the moving right bracket in the window.
+set r3 0
+le r1 14 window
+set r3 -14+r1
+:window
+le r3 r0 opening
+set r0 r3
+:opening
+set r4 r2
+le r4 14+r3 build
+set r4 14+r3
+:build
+store 672 2+r4-r3
+copy 42080+r3 673 r0-r3
+store 673+r0-r3 12304
+copy 42080+r0 674+r0-r3 r1-r0
+store 674+r1-r3 12305
+copy 42080+r1 675+r1-r3 r4-r1
+load r4 47
+load r5 40
+set r6 2048+8*r5
+load r7 63
+copy r7 r6 8
+store r6 672
+store 1+r6 48
+store 2+r6 4+r4
+store 3+r6 264
+store 40 1+r5
+load r0 35
+store 50 0
+store 51 0
+le r1 1+r0 checkEnd
+store 50 256
+:checkEnd
+le r2 r1 buttons
+store 51 257
+:buttons
+load r0 40
+load r1 41
+load r2 62
+load r3 63
+load r4 47
+set r5 0
+:button
+set r6 2048+8*r0
+copy r2 r1 6
+store r1 16+52*r5
+store 2+r1 46
+copy r3 r6 8
+store r6 660+4*r5
+store 1+r6 23+52*r5
+store 2+r6 -42+r4
+store 3+r6 32
+store 6+r6 1
+load r7 50+r5
+le 1 r7 nextButton
+store 4+r1 45000
+store 6+r6 3
+# Match the outlined disabled buttons in the rest of the row.
+copy r1 6+r1 6
+set r1 6+r1
+store r1 17+52*r5
+store 1+r1 -51+r4
+store 2+r1 44
+store 3+r1 42
+store 4+r1 43000
+load r7 5+r1
+le r7 0 nextButton
+store 5+r1 -1+r7
+:nextButton
+set r0 1+r0
+set r1 6+r1
+set r5 1+r5
+eq r5 1 button
+store 40 r0
+store 41 r1
+:paintScene
+store 61 2560
+call 7
+# The panel port has an empty atlas on the standard disk.
+load r1 96520
+load r2 1+r1
+eq r2 0 paint
+copy 4224 87420+r1 28
+call 8
+call 9
+copy 3+r1 50000 1
+copy 280+r1 50001 14400
+call 10
+:paint
+call 11
+# Paint the caret over the opaque glyphs, using the same rectangle checks.
+load r0 57
+eq r0 0 done
+load r1 41
+store 61 55
+store 41 61
+call 7
+store 41 r1
+:done
+ok
+
+# Reuse the measured first answer for the source pane. Scroll from the top.
+:source
+load r0 25
+load r1 121
+le 0 r0 nonnegative
+set r0 0
+:nonnegative
+le r1 528 short
+le r0 -528+r1 offset
+set r0 -528+r1
+goto offset
+:short
+set r0 0
+:offset
+store 42 r0
+copy 27000 2560 6
+store 2566 16
+store 2567 51
+store 2568 368
+store 2569 1
+store 2570 45000
+store 2571 0
+store 41 2572
+store 61 2560
+call 7
+store 40 3
+store 2048 41300
+store 2049 16
+store 2050 14
+store 2051 80
+store 2052 0
+store 2053 50
+store 2054 2
+store 2056 39000
+store 2057 104
+store 2058 14
+store 2059 280
+store 2060 0
+store 2061 50
+store 2062 0
+store 2064 14977
+store 2065 24
+store 2066 64-r0
+store 2067 336
+store 2068 64
+store 2069 592
+store 2070 0
+call 11
+ok

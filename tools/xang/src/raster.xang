@@ -1,0 +1,319 @@
+# Draw enabled records into the indexed framebuffer at 1024, using ROM after the pixels.
+store 896 128
+goto select
+:ink
+load r8 r4
+load r9 1+r4
+copy r0 r7+r8 r9
+set r4 4+r4
+le 1+r4 r5 ink
+:advance
+set r1 r1+r6
+set r3 1+r3
+:glyph
+load r4 r3
+eq r4 0 select
+load r6 r4
+load r5 1+r4
+load r8 2+r4
+load r9 3+r4
+load r10 4+r4
+load r11 5+r4
+set r4 6+r4
+eq r4 r5 advance
+le r1+r9 0 advance
+le 360 r1+r8 advance
+le r2+r11 0 advance
+le 480 r2+r10 advance
+le r1+r8 -1 edge
+le 361 r1+r9 edge
+le r2+r10 -1 edge
+le 481 r2+r11 edge
+set r7 1024+r1+360*r2
+goto ink
+:edge
+load r10 3+r4
+set r10 r2+r10
+le r10 -1 skip
+le 480 r10 skip
+load r8 2+r4
+load r9 1+r4
+set r8 r1+r8
+set r9 r8+r9
+le 0 r8 edgeLlo
+set r8 0
+:edgeLlo
+le r8 360 edgeLhi
+set r8 360
+:edgeLhi
+le 0 r9 edgeRlo
+set r9 0
+:edgeRlo
+le r9 360 edgeRhi
+set r9 360
+:edgeRhi
+copy r0 1024+360*r10+r8 r9-r8
+:skip
+set r4 4+r4
+le 1+r4 r5 edge
+goto advance
+:row
+copy r0 r2 r3
+set r2 360+r2
+le 1+r2 r4 row
+goto select
+:rect
+set r3 r1+r3
+le r1 r3 axis1
+set r5 r1
+set r1 r3
+set r3 r5
+:axis1
+le 0 r1 axis10lo
+set r1 0
+:axis10lo
+le r1 360 axis10hi
+set r1 360
+:axis10hi
+le 0 r3 axis11lo
+set r3 0
+:axis11lo
+le r3 360 axis11hi
+set r3 360
+:axis11hi
+le r3 r1 select
+set r4 r2+r4
+le r2 r4 axis2
+set r5 r2
+set r2 r4
+set r4 r5
+:axis2
+le 0 r2 axis20lo
+set r2 0
+:axis20lo
+le r2 480 axis20hi
+set r2 480
+:axis20hi
+le 0 r4 axis21lo
+set r4 0
+:axis21lo
+le r4 480 axis21hi
+set r4 480
+:axis21hi
+le r4 r2 select
+set r3 r3-r1
+set r4 1024+r1+360*r4
+set r2 1024+r1+360*r2
+goto row
+:circle
+le r3 0 select
+le 2049 r3 reject
+set r4 r3
+set r5 0
+set r6 0
+:pair
+set r7 r1-r4
+set r8 1+r1+r4
+le 0 r7 leftlo
+set r7 0
+:leftlo
+le r7 360 lefthi
+set r7 360
+:lefthi
+le 0 r8 rightlo
+set r8 0
+:rightlo
+le r8 360 righthi
+set r8 360
+:righthi
+le r8 r7 select
+set r9 r2+r5
+le r9 -1 mirror
+le 480 r9 mirror
+copy r0 1024+360*r9+r7 r8-r7
+:mirror
+eq r5 0 more
+set r9 r2-r5
+le r9 -1 more
+le 480 r9 more
+copy r0 1024+360*r9+r7 r8-r7
+:more
+le r3 r5 select
+set r6 1+r6+2*r5
+set r5 1+r5
+:shrink
+le r6 0 pair
+set r6 1+r6-2*r4
+set r4 -1+r4
+goto shrink
+:select
+load r10 896
+load r9 173824
+le r9 r10 finish
+store 896 8+r10
+load r9 r10
+eq r9 0 select
+set r10 174068+r10
+load r0 6+r10
+load r11 r10
+eq r11 0 fill
+load r1 1+r10
+load r1 r1
+load r2 2+r10
+load r2 r2
+load r3 3+r10
+load r3 r3
+load r4 4+r10
+load r4 r4
+load r5 5+r10
+load r5 r5
+eq r11 1 rect
+eq r11 2 circle
+eq r11 3 line
+load r8 7+r10
+le 1 r4 fontlo
+set r4 1
+:fontlo
+le r4 180 fonthi
+set r4 180
+:fonthi
+load r8 -1+r8+r4
+eq r8 0 reject
+eq r11 5 number
+load r6 r8
+set r1 r1-r6
+set r3 1+r8
+goto glyph
+:finish
+ok
+:reject
+fail
+:fill
+copy r0 1024 360
+copy 1024 1384 360
+copy 1024 1744 720
+copy 1024 2464 1440
+copy 1024 3904 2880
+copy 1024 6784 5760
+copy 1024 12544 11520
+copy 1024 24064 23040
+copy 1024 47104 46080
+copy 1024 93184 80640
+goto select
+:number
+set r4 900
+le 0 r3 positive
+set r3 -r3
+copy r8 r4 1
+set r4 1+r4
+:positive
+set r5 173825
+:place
+load r6 r5
+le r6 r3 startDigits
+eq r6 1 startDigits
+set r5 1+r5
+goto place
+:startDigits
+set r7 1+r8
+:divide
+le r3 -1+r6 digit
+set r3 r3-r6
+set r7 1+r7
+goto divide
+:digit
+copy r7 r4 1
+set r4 1+r4
+eq r6 1 last
+set r5 1+r5
+load r6 r5
+goto startDigits
+:last
+store r4 0
+load r6 -889+r8+r4
+set r1 r1-r6
+set r3 900
+goto glyph
+:line
+le 1 r5 niblo
+set r5 1
+:niblo
+le r5 360 nibhi
+set r5 360
+:nibhi
+load r11 173835+r5
+set r1 r1-r11
+set r3 r3-r11
+store 921 r3
+set r3 r3-r1
+store 923 1
+le 0 r3 dir1
+set r3 -r3
+store 923 -1
+:dir1
+le 8193 r3 reject
+set r2 r2-r11
+set r4 r4-r11
+store 922 r4
+set r4 r4-r2
+store 924 1
+le 0 r4 dir2
+set r4 -r4
+store 924 -1
+:dir2
+le 8193 r4 reject
+set r6 r3-r4
+:stamp
+set r7 r1
+set r8 r1+r5
+set r9 r2
+set r10 r2+r5
+le 0 r7 stampLlo
+set r7 0
+:stampLlo
+le r7 360 stampLhi
+set r7 360
+:stampLhi
+le 0 r8 stampRlo
+set r8 0
+:stampRlo
+le r8 360 stampRhi
+set r8 360
+:stampRhi
+le 0 r9 stampTlo
+set r9 0
+:stampTlo
+le r9 480 stampThi
+set r9 480
+:stampThi
+le 0 r10 stampBlo
+set r10 0
+:stampBlo
+le r10 480 stampBhi
+set r10 480
+:stampBhi
+le r8 r7 move
+le r10 r9 move
+:dab
+copy r0 1024+360*r9+r7 r8-r7
+set r9 1+r9
+le 1+r9 r10 dab
+:move
+load r7 921
+load r8 922
+eq r1 r7 sameX
+goto walk
+:sameX
+eq r2 r8 select
+:walk
+set r9 2*r6
+le 1+r9 -r4 noX
+set r6 r6-r4
+load r10 923
+set r1 r1+r10
+:noX
+le 1+r3 r9 stamp
+set r6 r6+r3
+load r10 924
+set r2 r2+r10
+goto stamp

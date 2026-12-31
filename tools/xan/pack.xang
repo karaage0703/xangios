@@ -1,0 +1,176 @@
+# xan -> standalone, forward-only 24-cell SUBLEQ.
+# RAM 24: count; 25..88: one word per token. RAM 89: result count.
+# RAM 100..227: two-word continuation frames. 256..3519: output triples.
+# r0 length, r1 cursor, r2 emitted count, r3 stack height.
+# r4 units, r5 opcode, r6 tens, r7 continuation, r8 fixup pc.
+load r0 24
+le r0 0 reject
+le 65 r0 reject
+set r1 0
+set r2 0
+set r3 0
+
+:need
+le r0 r1 reject
+load r4 25+r1
+set r1 1+r1
+le r4 -1 reject
+eq r4 800 nop
+eq r4 900 sequence
+le 800 r4 reject
+
+set r5 0
+:hundreds
+le r4 99 split
+set r4 -100+r4
+set r5 1+r5
+goto hundreds
+:split
+set r6 0
+:tens
+le r4 9 dispatch
+set r4 -10+r4
+set r6 1+r6
+goto tens
+:dispatch
+le 4 r5 test
+le r6 2 write
+eq r6 5 write
+eq r6 9 write
+goto reject
+:write
+eq r5 0 literal
+eq r5 2 sub
+# Cell 10 holds the negated source. Preserve the source when x == y.
+store 256+3*r2 10
+store 257+3*r2 10
+store 258+3*r2 1+r2
+set r2 1+r2
+store 256+3*r2 r4
+store 257+3*r2 10
+store 258+3*r2 1+r2
+set r2 1+r2
+eq r5 1 add
+store 256+3*r2 r6
+store 257+3*r2 r6
+store 258+3*r2 1+r2
+set r2 1+r2
+:add
+set r4 10
+:sub
+store 256+3*r2 r4
+store 257+3*r2 r6
+store 258+3*r2 1+r2
+set r2 1+r2
+goto done
+
+:literal
+store 256+3*r2 r6
+store 257+3*r2 r6
+store 258+3*r2 1+r2
+set r2 1+r2
+:inc
+eq r4 0 done
+store 256+3*r2 7
+store 257+3*r2 r6
+store 258+3*r2 1+r2
+set r2 1+r2
+set r4 -1+r4
+goto inc
+
+:sequence
+# After child one, request another. Its tail returns to the parent.
+store 100+2*r3 0
+set r3 1+r3
+goto need
+
+:test
+# Copy the left operand into cell 11 via temporary 10.
+store 256+3*r2 10
+store 257+3*r2 10
+store 258+3*r2 1+r2
+set r2 1+r2
+store 256+3*r2 r6
+store 257+3*r2 10
+store 258+3*r2 1+r2
+set r2 1+r2
+store 256+3*r2 11
+store 257+3*r2 11
+store 258+3*r2 1+r2
+set r2 1+r2
+store 256+3*r2 10
+store 257+3*r2 11
+store 258+3*r2 1+r2
+set r2 1+r2
+le r5 5 compare
+:dec
+eq r4 0 constant
+store 256+3*r2 6
+store 257+3*r2 11
+store 258+3*r2 1+r2
+set r2 1+r2
+set r4 -1+r4
+goto dec
+:constant
+set r4 8
+:compare
+# Nonpositive skips the unconditional jump into the false arm.
+store 256+3*r2 r4
+store 257+3*r2 11
+store 258+3*r2 2+r2
+set r2 1+r2
+store 101+2*r3 r2
+store 256+3*r2 10
+store 257+3*r2 10
+store 258+3*r2 0
+set r2 1+r2
+eq r5 5 equality
+eq r5 7 equality
+store 100+2*r3 1
+set r3 1+r3
+goto need
+:equality
+# For equality a negative difference must go to the false arm too.
+store 256+3*r2 7
+store 257+3*r2 11
+store 258+3*r2 0
+set r2 1+r2
+store 100+2*r3 2
+set r3 1+r3
+goto need
+
+:nop
+store 256+3*r2 10
+store 257+3*r2 10
+store 258+3*r2 1+r2
+set r2 1+r2
+:done
+eq r3 0 top
+set r3 -1+r3
+load r7 100+2*r3
+eq r7 0 need
+load r8 101+2*r3
+eq r7 3 close
+# The true child is complete. Emit a jump over the false child.
+store 100+2*r3 3
+store 101+2*r3 r2
+set r3 1+r3
+store 256+3*r2 10
+store 257+3*r2 10
+store 258+3*r2 0
+set r2 1+r2
+store 258+3*r8 r2
+eq r7 1 need
+store 261+3*r8 r2
+goto need
+:close
+store 258+3*r8 r2
+goto done
+:top
+eq r1 r0 finish
+goto need
+:reject
+fail
+:finish
+store 89 r2
+ok

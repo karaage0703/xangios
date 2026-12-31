@@ -1,0 +1,60 @@
+name: Apps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick-start:
+    name: Quick Start on ${{ matrix.os }}
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: node --test tests/portable_shell.mjs tests/native_cli_platform.mjs
+
+  verify:
+    name: Optional calculator and games
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            adapters
+            tools
+            samples
+      - name: Prepare emulators and uv
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m venv tools
+          tools/bin/pip install uv==0.9.5
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-efi-aarch64 clang lld binutils-aarch64-linux-gnu
+      - name: Run samples and check calculator with Z3
+        run: |
+          test ! -d experiments
+          export PATH="/usr/bin:$PATH"
+          sh samples/check.sh

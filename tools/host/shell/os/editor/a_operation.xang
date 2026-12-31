@@ -1,0 +1,38 @@
+# 0..4: operation, previous operation, current size, before and after lengths.
+# 5: replace (1), write bytes (2), delete (3), or a negative error code.
+load r0 0
+load r1 1
+load r2 2
+load r3 3
+load r4 4
+eq r0 1 replace
+eq r0 2 whole
+eq r0 3 whole
+store 5 -6
+ok
+:replace
+eq r1 0 source
+eq r1 1 source
+goto conflict
+:source
+le r2 -1 missing
+eq r3 0 missing
+goto accept
+:whole
+eq r1 0 check
+:conflict
+store 5 -2
+ok
+:check
+le 1 r3 unused
+eq r0 2 accept
+le 1 r4 unused
+:accept
+store 5 r0
+ok
+:missing
+store 5 -3
+ok
+:unused
+store 5 -4
+ok

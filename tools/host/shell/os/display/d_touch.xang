@@ -1,0 +1,4 @@
+# Translate physical coordinates, then resolve controls at those coordinates.
+call 1
+call 2
+ok

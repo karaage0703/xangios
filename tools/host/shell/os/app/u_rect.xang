@@ -1,0 +1,28 @@
+# Rect: 40=x 41=y 42=w 43=h 44=RGB. Append and return tap hit in 45.
+load r0 31
+le r0 -1 bad
+le 64 r0 bad
+load r1 40
+load r2 41
+load r3 42
+load r4 43
+le r3 0 bad
+le r4 0 bad
+copy 40 256+5*r0 5
+store 31 1+r0
+store 45 0
+load r5 24
+eq r5 1 tap
+ok
+:tap
+load r6 25
+load r7 26
+le r6 -1+r1 done
+le r1+r3 r6 done
+le r7 -1+r2 done
+le r2+r4 r7 done
+store 45 1
+:done
+ok
+:bad
+fail

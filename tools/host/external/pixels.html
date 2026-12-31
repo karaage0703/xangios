@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xangiOS</title>
+<link rel="icon" href="data:,">
+<style>
+html,body {margin:0;background:#101020}
+body {display:grid;place-items:center;height:100dvh;overflow:hidden}
+main {position:relative;width:min(100vw,54.054054dvh)}
+main.wide {width:min(100vw,129.72973dvh)}
+canvas {display:block;width:100%;height:auto;touch-action:none;user-select:none;image-rendering:pixelated}
+/* Browser keyboard port only. All visible text and controls are framebuffer pixels. */
+textarea {position:absolute;box-sizing:border-box;resize:none;overflow:hidden;touch-action:manipulation;
+  border:0;outline:none;padding:0;margin:0;appearance:none;background:transparent;font-size:16px;
+  color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent}
+textarea::selection {background:transparent}
+</style>
+<main>
+<canvas width="400" height="740" aria-label="xangiOS"></canvas>
+<textarea hidden inputmode="text" aria-label="Keyboard" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
+</main>
+<script>
+"use strict";
+const screenPort = document.querySelector("canvas");
+const device = document.querySelector("textarea");
+const graphics = screenPort.getContext("2d", {alpha:false});
+let token = "", composing = false, pointer, generation = 0, queue = Promise.resolve();
+const surface = screenPort.parentElement;
+// The boot device remembers only the revision, never input or conversation data.
+const options = new URLSearchParams(location.search);
+const searchOff = options.get("search") === "off";
+let provider = options.get("model") ?? "codex";
+const providers = provider === "none" ? ["none"] : ["codex", "muse", "claude", "muse-cloud"];
+if (!providers.includes(provider)) throw Error("Unknown model");
+const sessions = new Map();
+function bootKey() { return provider === "codex" ? "xangiOS.image" : "xangiOS." + provider + ".image"; }
+let revision = "";
+try {
+  if (options.get("factory") === "1") {
+    localStorage.removeItem(bootKey());
+    options.delete("factory");
+    history.replaceState(null, "", "/" + (options.size ? "?" + options : ""));
+  } else revision = localStorage.getItem(bootKey()) || "";
+} catch {}
+// Keep the same tab, draft and game when the window crosses the breakpoint.
+const desktop = matchMedia("(min-width: 900px) and (min-aspect-ratio: 6/5)");
+desktop.addEventListener("change", () => send("poll"));
+function revealInput() {
+  const viewport = window.visualViewport;
+  surface.style.transform = "";
+  if (!viewport || viewport.scale !== 1 || document.activeElement !== device) return;
+  const floor = viewport.offsetTop + viewport.height;
+  const shift = Math.min(0, floor - device.getBoundingClientRect().bottom - 8);
+  if (shift) surface.style.transform = "translateY(" + shift + "px)";
+}
+window.visualViewport?.addEventListener("resize",revealInput);
+window.visualViewport?.addEventListener("scroll",revealInput);
+device.onfocus = device.onblur = revealInput;
+function alignInput(rect) {
+  const [left,top,right,bottom] = rect.split(",").map(Number);
+  device.style.left = left * 100 / screenPort.width + "%";
+  device.style.top = top * 100 / screenPort.height + "%";
+  device.style.width = (right-left) * 100 / screenPort.width + "%";
+  device.style.height = (bottom-top) * 100 / screenPort.height + "%";
+  device.hidden = false;
+  revealInput();
+}
+function send(...event) {
+  if (paint.switching) return;
+  const visible = generation;
+  const epoch = send.epoch;
+  const sequence = send.sequence = (send.sequence || 0) + 1;
+  if (send.timer) clearTimeout(send.timer);
+  queue = queue.then(async () => {
+    if (epoch !== send.epoch || (event[0] === "suggest" && sequence !== send.sequence)) return;
+    // A queued edit or tap can change candidates without moving the row.
+    if (event[0] === "tap" && visible !== generation) return;
+    // A lost PNG may hide an already completed operation. Only poll for
+    // its current frame. Never replay the keystroke or tap that started it.
+    if (send.interrupted) event = ["poll"];
+    let failures = 0;
+    for (;;) {
+      try {
+        const pending = await paint(event);
+        send.retries = 0;
+        if (paint.refresh && sequence === send.sequence) {
+          send.polls = paint.refresh === "poll" ? (send.polls || 0) + 1 : 0;
+          const delay = !send.polls ? (provider === "muse-cloud" ? 950 : 360) : send.polls <= 32 ? 160 : 750;
+          send.timer = setTimeout(() => send("suggest"), delay);
+        }
+        send.interrupted = false;
+        failures = 0;
+        if (!pending) return;
+      } catch (error) {
+        if (event[0] === "suggest") {
+          send.retries = (send.retries || 0) + 1;
+          if (sequence === send.sequence && send.retries <= 3 && ![403,404].includes(error.status)) {
+            send.timer = setTimeout(() => send("suggest"), 450);
+            return;
+          }
+          throw error;
+        }
+        if (!token || error.status === 403 || error.status === 404) throw error;
+        send.interrupted = true;
+        if (++failures > 3) throw error;
+        await new Promise(resolve => setTimeout(resolve, failures * 250));
+      }
+      event = ["poll"];
+    }
+  }).catch(error => { document.title = String(error); console.error(error); });
+}
+// Schedule at most one animation step after a completed frame. Do not
+// reset the typing debounce or invalidate a tap while a sprite is moving.
+let tickTimer;
+function scheduleTick() {
+  const frame = generation;
+  tickTimer = setTimeout(() => {
+    queue = queue.then(async () => {
+      if (frame !== generation || send.interrupted || paint.switching) return;
+      if (pointer || document.hidden) return scheduleTick();
+      await paint(["tick"]);
+    }).catch(error => { document.title = String(error); console.error(error); });
+  }, 100);
+}
+async function paint(event) {
+  if (event[0] === "draw" || event[0] === "poll") event = [event[0], desktop.matches];
+  const response = await fetch("/frame", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(token ? {token,event} : {token,event,revision,provider,search:searchOff ? "off" : undefined})
+  });
+  if (!response.ok) throw Object.assign(Error("xangiOS " + response.status), {status: response.status});
+  paint.refresh = response.headers.get("X-Suggest");
+  if (response.status === 204) return false;
+  if (response.headers.get("X-Switch") === "1") {
+    // A model switch never replays the other model's draft or history.
+    const previous = {provider, token, revision};
+    sessions.set(provider, {token, revision});
+    paint.switching = true;
+    device.readOnly = true;
+    send.epoch = (send.epoch || 0) + 1;
+    provider = providers[(providers.indexOf(provider) + 1) % providers.length];
+    const saved = sessions.get(provider);
+    token = saved?.token || "";
+    revision = saved?.revision || "";
+    if (!saved) { try { revision = localStorage.getItem(bootKey()) || ""; } catch {} }
+    try {
+      let pending;
+      try {
+        pending = await paint([token ? "poll" : "draw"]);
+      } catch (error) {
+        if (error.status !== 404 || !saved) throw error;
+        // A background terminal may have expired. Boot the same model afresh.
+        sessions.delete(provider);
+        token = "";
+        pending = await paint(["draw"]);
+      }
+      try { history.replaceState(null, "", "/?model=" + provider + (searchOff ? "&search=off" : "")); } catch {}
+      return pending;
+    } catch (error) {
+      ({provider, token, revision} = previous);
+      throw error;
+    } finally {
+      device.readOnly = false;
+      paint.switching = false;
+    }
+  }
+  token = response.headers.get("X-Terminal");
+  const active = response.headers.get("X-Revision");
+  if (active && active !== revision) {
+    revision = active;
+    try { localStorage.setItem(bootKey(),revision); } catch {}
+  }
+  if (response.headers.get("X-Confirm-Disk") === "1") {
+    const allowed = window.confirm("変更したプログラムから入力途中の文や編集用ソースをmuse.aiに送信しますか？\nキャンセルすると、この版では再読み込みまでAIを停止します。/undo で戻せます。");
+    return paint(["confirm", revision, allowed]);
+  }
+  const pending = response.headers.get("X-Pending") === "1";
+  const url = URL.createObjectURL(await response.blob());
+  try {
+    const frame = new Image();
+    frame.src = url;
+    await frame.decode();
+    if (frame.naturalWidth !== screenPort.width) {
+      screenPort.width = frame.naturalWidth;
+      surface.classList.toggle("wide", screenPort.width === 960);
+    }
+    graphics.drawImage(frame,0,0);
+    if (event[0] !== "tick") generation++;
+    if (tickTimer) clearTimeout(tickTimer);
+    if (response.headers.get("X-App-Tick") === "1") scheduleTick();
+    const rgb = graphics.getImageData(0,0,1,1).data;
+    document.body.style.backgroundColor = "rgb(" + rgb.slice(0,3).join(",") + ")";
+    alignInput(response.headers.get("X-Input-Rect"));
+  } finally { URL.revokeObjectURL(url); }
+  return pending;
+}
+function wheel(dy, x) {
+  if (screenPort.width === 960 && x >= 480) send("wheel",dy,"right");
+  else send("wheel",dy);
+}
+function point(e) {
+  const r = screenPort.getBoundingClientRect();
+  return [Math.floor((e.clientX-r.left)*screenPort.width/r.width),
+          Math.floor((e.clientY-r.top)*screenPort.height/r.height)];
+}
+screenPort.onpointerdown = e => {
+  e.preventDefault();
+  if (!e.isPrimary) { pointer = null; return; }
+  screenPort.setPointerCapture(e.pointerId);
+  pointer = point(e);
+  pointer.id = e.pointerId;
+  pointer.generation = generation;
+};
+screenPort.onpointercancel = () => { pointer = null; };
+screenPort.onpointerup = e => {
+  if (!pointer || pointer.id !== e.pointerId) return;
+  const [x,y] = point(e);
+  const dy = y-pointer[1];
+  if (Math.abs(dy)>6) wheel(dy,pointer[0]);
+  else if (Math.abs(x-pointer[0])<=6 && x>=0 && x<screenPort.width && y>=0 && y<screenPort.height) {
+    // Keep the native keyboard open near the input. Only the display
+    // decodes the tap, including the gaps between disabled controls.
+    const top = Math.round(parseFloat(device.style.top)*screenPort.height/100);
+    if (pointer.generation !== generation) { pointer = null; return; }
+    if (x >= 480 || y < top-102 || y >= top) device.blur();
+    send("tap",x,y);
+  }
+  pointer = null;
+};
+screenPort.onwheel = e => {
+  e.preventDefault();
+  wheel(Math.round(Math.max(-10000,Math.min(10000,-e.deltaY))),point(e)[0]);
+};
+const keys = new Set([8,9,13,27,32,37,38,39,40,46,113,114,115,117,118,119,120]);
+document.onkeydown = e => {
+  if (composing || e.isComposing || e.altKey) return;
+  // Some keyboard layouts expose the arrow name without a legacy keyCode.
+  // Leave Process keys and active compositions to the system IME.
+  const arrow = e.key==="ArrowLeft" ? 37 : e.key==="ArrowRight" ? 39 : 0;
+  if (e.keyCode===229 && !arrow) return;
+  // Holding Enter, F3 or F4 must not submit a completion or flip modes repeatedly.
+  if (e.repeat && (e.key==="Enter" || e.keyCode===13 || e.keyCode===114 || e.keyCode===115)) {
+    e.preventDefault();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="a") send("key",1,"",false);
+  else if (e.ctrlKey || e.metaKey) return;
+  else if (arrow) send("key",arrow,"",e.shiftKey);
+  else if (keys.has(e.keyCode)) send("key",e.keyCode,"",e.shiftKey);
+  else if ([...e.key].length===1) send("key",-1,e.key,e.shiftKey);
+  else return;
+  e.preventDefault();
+};
+function literal(value) {
+  if (value) send("key",-5,value,false);
+  device.value = "";
+}
+document.onpaste = e => { e.preventDefault(); literal(e.clipboardData.getData("text/plain")); };
+// Composition events are not exposed as oncomposition* properties in Chromium.
+device.addEventListener("compositionstart", () => { composing = true; });
+device.addEventListener("compositionupdate", e => send("preedit", e.data || ""));
+device.addEventListener("compositionend", e => {
+  composing = false;
+  // Some phone keyboards compose even plain Latin letters.
+  typed(e.data || "");
+  if (!e.data) send("draw");
+});
+function typed(value) {
+  if (value.length > 640 || !/^[\x20-\x7e]+$/.test(value)) return literal(value);
+  for (const ch of value) {
+    if (ch === " ") send("key",32,"",false);
+    else send("key",-1,ch,false);
+  }
+  device.value = "";
+}
+device.onbeforeinput = e => {
+  if (composing || e.isComposing) return;
+  if (!e.cancelable) return; // input supplies the actual edit.
+  if (e.inputType === "insertText" && e.data) {
+    e.preventDefault();
+    typed(e.data);
+    return;
+  }
+  const code = {deleteContentBackward:8,insertParagraph:13,insertLineBreak:13}[e.inputType];
+  if (code) { e.preventDefault(); send("key",code,"",false); }
+};
+device.oninput = e => {
+  if (composing || e.isComposing) return;
+  if (e.inputType === "insertText") typed(device.value);
+  else if (e.inputType === "deleteContentBackward") send("key",8,"",false);
+  else if (["insertParagraph","insertLineBreak"].includes(e.inputType)) {
+    device.value = "";
+    send("key",13,"",false);
+  } else literal(device.value);
+};
+send("draw");
+</script>
+</html>

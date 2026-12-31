@@ -1,0 +1,474 @@
+# xang records to counted SUBLEQ. r0 instruction index, r1 row index, r2 row address.
+# r4 destination, r5 operand pointer, r7 magnitude, r8 source, r9 sign, r10 bit.
+# The selector table occupies the first N triples. The final target is the length.
+set r0 0
+set r1 0
+store 30 0
+goto prologue
+
+# Emit a literal or scaled coefficient by repeated doubling and subtraction.
+:bits
+set r10 32
+:leading
+load r11 r10
+le r11 r7 one
+set r10 1+r10
+goto leading
+:one
+set r7 r7-r11
+eq r8 0 literal
+le 65535 r0 bad
+store 65536+3*r0 r8
+store 65537+3*r0 10
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto nextbit
+:literal
+le 65535 r0 bad
+store 65536+3*r0 r9
+store 65537+3*r0 r4
+store 65538+3*r0 1+r0
+set r0 1+r0
+:nextbit
+set r10 1+r10
+le 63 r10 endbits
+eq r8 0 doubleliteral
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 10
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 10
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto testbit
+:doubleliteral
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 r4
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 r4
+store 65538+3*r0 1+r0
+set r0 1+r0
+:testbit
+load r11 r10
+le r11 r7 one
+goto nextbit
+:endbits
+eq r8 0 term
+set r8 10
+eq r9 1 subtract
+goto add
+
+# Write one expression. A branch also subtracts the right operand here.
+:put
+le 65535 r0 bad
+store 65536+3*r0 r4
+store 65537+3*r0 r4
+store 65538+3*r0 1+r0
+set r0 1+r0
+load r7 r5
+load r11 27
+eq r11 0 plain
+load r11 r11
+set r7 r7-r11
+:plain
+store 28 0
+load r6 1+r5
+set r5 2+r5
+set r6 r5+2*r6
+eq r7 0 term
+set r8 0
+set r9 1
+le 0 r7 bits
+set r7 -r7
+set r9 2
+goto bits
+:term
+le r6 r5 done_terms
+load r8 r5
+set r8 12+r8
+load r7 1+r5
+set r5 2+r5
+eq r7 0 term
+load r11 28
+eq r11 0 signed
+set r7 -r7
+:signed
+set r9 1
+le 0 r7 abs
+set r9 2
+set r7 -r7
+:abs
+le 2 r7 scaled
+eq r9 2 subtract
+:add
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 r8
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 r4
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto term
+:subtract
+le 65535 r0 bad
+store 65536+3*r0 r8
+store 65537+3*r0 r4
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto term
+:scaled
+le 65535 r0 bad
+store 65536+3*r0 10
+store 65537+3*r0 10
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto bits
+:done_terms
+load r5 27
+eq r5 0 return
+store 27 0
+store 28 1
+load r6 1+r5
+set r5 2+r5
+set r6 r5+2*r6
+goto term
+
+# Reserve a selector for each operation plus a default rejection path.
+:prologue
+load r6 24
+le r6 0 bad
+le 721 r6 bad
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 3
+store 65538+3*r0 0
+set r0 1+r0
+:selector
+le r6 r0 tail
+le 65535 r0 bad
+store 65536+3*r0 2
+store 65537+3*r0 3
+store 65538+3*r0 0
+set r0 1+r0
+goto selector
+:tail
+le 65535 r0 bad
+store 65536+3*r0 2
+store 65537+3*r0 4
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 2
+store 65537+3*r0 4
+store 65538+3*r0 1+r0
+set r0 1+r0
+load r11 30
+store 262141+r11 65538+3*r0
+store 30 1+r11
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 0
+store 65538+3*r0 0
+set r0 1+r0
+
+# Patch the selector and dispatch the next operation.
+:loop
+load r6 24
+le r6 r1 fixups
+store 65538+3*r1 r0
+set r2 80+5*r1
+load r3 1+r2
+load r11 r2
+eq r11 0 set
+eq r11 1 load
+eq r11 2 store
+eq r11 3 le
+eq r11 4 eq
+eq r11 5 goto
+eq r11 6 ok
+eq r11 7 fail
+eq r11 8 copy
+eq r11 9 reset
+eq r11 10 call
+goto bad
+:set
+store 26 0
+set r4 9
+load r5 2+r2
+store 27 0
+goto put
+:ret0
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 9
+store 65537+3*r0 11
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 12+r3
+store 65537+3*r0 12+r3
+store 65538+3*r0 1+r0
+set r0 1+r0
+le 65535 r0 bad
+store 65536+3*r0 11
+store 65537+3*r0 12+r3
+store 65538+3*r0 1+r0
+set r0 1+r0
+goto next
+:load
+store 26 1
+set r4 5
+load r5 2+r2
+store 27 0
+goto put
+:ret1
+store 26 2
+set r4 4
+store 64 -3
+set r5 64
+store 27 0
+goto put
+:ret2
+store 26 3
+set r4 6
+store 64 r3
+set r5 64
+store 27 0
+goto put
+:ret3
+goto unit
+:store
+store 26 4
+set r4 8
+load r5 3+r2
+store 27 0
+goto put
+:ret4
+store 26 5
+set r4 4
+store 64 -4
+set r5 64
+store 27 0
+goto put
+:ret5
+store 26 6
+set r4 6
+load r5 2+r2
+store 27 0
+goto put
+:ret6
+:unit
+store 26 7
+set r4 7
+store 64 1
+set r5 64
+store 27 0
+goto put
+:ret7
+goto next
+:le
+:eq
+store 26 8
+set r4 9
+load r5 2+r2
+copy 3+r2 27 1
+goto put
+:ret8
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 9
+store 65538+3*r0 2+r0
+set r0 1+r0
+store 29 65538+3*r0
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 0
+store 65538+3*r0 0
+set r0 1+r0
+load r11 r2
+eq r11 3 taken
+le 65535 r0 bad
+store 65536+3*r0 1
+store 65537+3*r0 9
+store 65538+3*r0 0
+set r0 1+r0
+:taken
+store 26 9
+set r4 3
+store 64 r3
+set r5 64
+store 27 0
+goto put
+:ret9
+load r11 30
+store 262141+r11 65538+3*r0
+store 30 1+r11
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 0
+store 65538+3*r0 0
+set r0 1+r0
+load r11 29
+store r11 r0
+load r11 r2
+eq r11 3 next
+load r11 29
+store 3+r11 r0
+goto next
+:copy
+store 26 10
+set r4 5
+load r5 2+r2
+store 27 0
+goto put
+:ret10
+store 26 11
+set r4 6
+load r5 3+r2
+store 27 0
+goto put
+:ret11
+store 26 12
+set r4 7
+load r5 4+r2
+store 27 0
+goto put
+:ret12
+goto next
+:reset
+store 26 13
+set r4 4
+store 64 -5
+set r5 64
+store 27 0
+goto put
+:ret13
+store 26 14
+set r4 7
+store 64 24
+set r5 64
+store 27 0
+goto put
+:ret14
+goto next
+:call
+store 26 15
+set r4 4
+store 64 r3
+set r5 64
+store 27 0
+goto put
+:ret15
+goto next
+:goto
+store 26 16
+set r4 3
+store 64 r3
+set r5 64
+store 27 0
+goto put
+:ret16
+goto leave
+:fail
+store 26 17
+set r4 4
+store 64 -2
+set r5 64
+store 27 0
+goto put
+:ret17
+goto leave
+:ok
+store 26 18
+set r4 4
+store 64 -1
+set r5 64
+store 27 0
+goto put
+:ret18
+goto leave
+:next
+store 26 19
+set r4 3
+store 64 1+r1
+set r5 64
+store 27 0
+goto put
+:ret19
+:leave
+load r11 30
+store 262141+r11 65538+3*r0
+store 30 1+r11
+le 65535 r0 bad
+store 65536+3*r0 0
+store 65537+3*r0 0
+store 65538+3*r0 0
+set r0 1+r0
+set r1 1+r1
+goto loop
+
+# Backpatch all exits with the final instruction count.
+:fixups
+load r6 30
+:patch
+le r6 0 finish
+set r6 -1+r6
+load r11 262141+r6
+store r11 r0
+goto patch
+:finish
+store 25 r0
+ok
+:return
+load r11 26
+eq r11 0 ret0
+eq r11 1 ret1
+eq r11 2 ret2
+eq r11 3 ret3
+eq r11 4 ret4
+eq r11 5 ret5
+eq r11 6 ret6
+eq r11 7 ret7
+eq r11 8 ret8
+eq r11 9 ret9
+eq r11 10 ret10
+eq r11 11 ret11
+eq r11 12 ret12
+eq r11 13 ret13
+eq r11 14 ret14
+eq r11 15 ret15
+eq r11 16 ret16
+eq r11 17 ret17
+eq r11 18 ret18
+eq r11 19 ret19
+:bad
+fail

@@ -1,0 +1,49 @@
+{
+  "t_operation": {
+    "slots": [],
+    "stages": [
+      [
+        "t_intent",
+        0,
+        1024,
+        1000000
+      ],
+      [
+        "t_route",
+        0,
+        1024,
+        1000000
+      ],
+      [
+        "t_dispatch",
+        0,
+        1024,
+        20000
+      ],
+      [
+        "t_frame0",
+        0,
+        8192,
+        1000000
+      ]
+    ]
+  },
+  "t_dispatch": {
+    "slots": [
+      "apps/lights.bin",
+      "apps/lines.bin",
+      "apps/rise.bin",
+      "apps/panel_input.bin",
+      "apps/panel_view.bin",
+      "apps/calc.bin",
+      "apps/calc_input.bin",
+      "apps/calc_view.bin"
+    ]
+  },
+  "t_intent": {
+    "slots": []
+  },
+  "t_route": {
+    "slots": []
+  }
+}

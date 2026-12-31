@@ -1,0 +1,71 @@
+# d_theme
+# Radius 0..8. Style 115 standard, 116 terminal.
+store 24 6
+store 29 115
+# RGB decimal: background, panel, accent, ink, muted, edge
+load r0 29
+eq r0 116 dos
+:standard
+store 88 1052704
+store 89 2368835
+store 90 6485454
+store 91 15725567
+store 92 11711440
+store 93 3750748
+goto shared
+:dos
+set r0 0
+store 88 r0
+store 89 r0
+store 90 16777215
+store 91 13421772
+store 92 11184810
+store 93 7829367
+:shared
+store 94 10984191
+store 95 1645105
+store 96 16764022
+# Explicit RGB stores here apply to both styles.
+:overrides
+# Brand, name and prompt use length-prefixed Unicode.
+store 100 90000
+store 101 90000
+store 102 90064
+store 90000 7
+store 90001 120
+store 90002 97
+store 90003 110
+store 90004 103
+store 90005 105
+store 90006 79
+store 90007 83
+load r0 30
+eq r0 1 samples
+store 90064 9
+store 90065 20309
+store 90066 12434
+store 90067 12375
+store 90068 12414
+store 90069 12375
+store 90070 12423
+store 90071 12358
+store 90072 12363
+store 90073 65311
+ok
+:samples
+store 90064 14
+store 90065 47
+store 90066 112
+store 90067 97
+store 90068 110
+store 90069 101
+store 90070 108
+store 90071 32
+store 90072 12391
+store 90073 12469
+store 90074 12531
+store 90075 12503
+store 90076 12523
+store 90077 19968
+store 90078 35239
+ok

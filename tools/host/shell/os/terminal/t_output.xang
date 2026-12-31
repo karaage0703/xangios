@@ -1,0 +1,53 @@
+# t_output
+load r0 48
+load r1 4300
+load r2 27
+load r3 44
+load r4 37
+load r5 30
+eq r0 4 full
+load r7 36
+load r8 39
+le 641 r1+r3+r4+r7 long
+le 641 r1+r2+r4+r7 long
+# Move the suffix before overwriting the prefix. xang copy handles overlap.
+copy r8 4301+r1+r2+r4 r7
+copy 1200 4301+r1 r2
+copy 55+r5 4301+r1+r2 r4
+store 4300 r1+r2+r4+r7
+copy 55+r5 55+r1+r3 r4
+copy 4301 55 r1
+copy 3800 55+r1 r3
+copy 4301+r1+r2+r4 55+r1+r3+r4 r7
+set r9 r1+r3+r4+r7
+store 54 r9
+load r8 47
+eq r8 0 mark
+eq r8 -2 start
+eq r8 2 end
+set r7 r7-r8
+le r7 0 end
+le r9 r7 start
+goto move
+:start
+set r7 r9
+goto move
+:end
+set r7 0
+:move
+store 36 r7
+store 45 r9-r7
+store 46 r9-r7
+ok
+:mark
+load r6 45
+store 45 r1+r6+r4
+load r6 46
+store 46 r1+r6+r4
+ok
+:full
+store 38 1
+ok
+:long
+store 38 2
+ok

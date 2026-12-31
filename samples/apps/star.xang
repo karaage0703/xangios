@@ -1,0 +1,71 @@
+# Star Catch. r1,r2 = center, r3 = score.
+load r0 24
+eq r0 0 start
+load r1 32
+load r2 33
+load r3 29
+eq r0 2 fall
+
+# Tap the 40 x 40 box around the star.
+load r4 25
+load r5 26
+le r4 -21+r1 draw
+le 20+r1 r4 draw
+le r5 -21+r2 draw
+le 20+r2 r5 draw
+set r3 1+r3
+goto next
+
+:fall
+set r2 10+r2
+le r2 294 draw
+eq r3 0 next
+set r3 -1+r3
+:next
+set r1 107+r1
+le r1 295 top
+set r1 -272+r1
+goto top
+:start
+set r1 160
+set r3 0
+:top
+set r2 24
+
+:draw
+store 32 r1
+store 33 r2
+store 28 596782
+store 29 r3
+store 30 1
+store 31 5
+
+# Golden rays and a warm white core.
+store 256 -4+r1
+store 257 -20+r2
+store 258 8
+store 259 40
+store 260 16765764
+store 261 -20+r1
+store 262 -4+r2
+store 263 40
+store 264 8
+store 265 16765764
+store 266 -10+r1
+store 267 -10+r2
+store 268 20
+store 269 20
+store 270 16765764
+store 271 -5+r1
+store 272 -5+r2
+store 273 10
+store 274 10
+store 275 16777172
+
+# Horizon
+store 276 0
+store 277 316
+store 278 320
+store 279 4
+store 280 5142451
+ok

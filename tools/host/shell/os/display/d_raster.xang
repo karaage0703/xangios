@@ -1,0 +1,48 @@
+# d_raster
+load r1 41
+# First rectangle and exclusive end of the current pass.
+load r0 61
+:next
+le r1 r0 done
+load r2 r0
+load r3 1+r0
+load r4 2+r0
+load r5 3+r0
+load r6 4+r0
+load r7 5+r0
+set r0 6+r0
+le r2 -1 fail
+le r3 -1 fail
+le r4 0 next
+le r5 0 next
+le 401 r2+r4 fail
+le 741 r3+r5 fail
+set r8 0
+set r10 0
+set r11 100000+400*r3+r2
+:line
+set r9 0
+le r7 0 copy
+set r9 r7-r8
+le 1 r9 copy
+set r9 1+r7-r5+r8
+le 1 r9 copy
+set r9 0
+:copy
+copy r6 r11+r9 r4-2*r9
+set r11 400+r11
+set r8 1+r8
+le r5 r8 next
+le 0 r7 line
+set r10 1+r10
+le 1 r10+r7 fail
+eq r10+r7 0 logoNext
+goto line
+:logoNext
+set r6 r6+r4
+set r10 0
+goto line
+:fail
+fail
+:done
+ok

@@ -1,0 +1,44 @@
+# Match input against the ROM trie. Emit kana or keep an unmatched character.
+load r0 24
+load r1 25
+le r0 -1 bad
+le 421 r0 bad
+le r1 -1 bad
+le 2 r1 bad
+:scan
+le r0 r2 done
+set r4 r2
+set r5 4000
+:probe
+le r0 r4 end
+load r6 2000+r4
+le 128 r6 default
+load r7 1+r5+r6
+eq r7 0 default
+le r7 -1 emit
+set r5 r7
+set r4 1+r4
+goto probe
+:end
+eq r1 1 default
+eq r5 7870 literal
+:default
+load r7 r5
+eq r7 0 literal
+:emit
+load r8 -r7
+load r9 1-r7
+copy 2-r7 2500+r3 r9
+set r2 r2+r8
+set r3 r3+r9
+goto scan
+:literal
+copy 2000+r2 2500+r3 1
+set r2 1+r2
+set r3 1+r3
+goto scan
+:done
+store 26 r3
+ok
+:bad
+fail

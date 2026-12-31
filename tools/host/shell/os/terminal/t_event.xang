@@ -1,0 +1,27 @@
+# t_event
+load r0 24
+load r1 25
+eq r1 1 done
+load r2 27
+le 641 r2 long
+load r3 28
+eq r3 -1 insert
+eq r0 5 reset
+eq r0 2 back
+:accept
+store 26 1
+ok
+:insert
+eq r2 1 accept
+store 26 5
+ok
+:reset
+store 26 3
+ok
+:back
+store 26 2
+ok
+:long
+store 26 4
+:done
+ok

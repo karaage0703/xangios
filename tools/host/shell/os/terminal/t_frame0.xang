@@ -1,0 +1,14 @@
+# Terminal ROM at 1024: home title, page, OK, ERROR, unavailable message.
+copy 1024 4297 4
+copy 1024 4699 4
+copy 1028 6307 5
+load r4 135
+eq r4 8 unavailable
+copy 1033 6106 3
+ok
+:unavailable
+copy 1036 6106 6
+load r1 1042
+copy 1042 5302 1+r1
+copy 1042 4900 1+r1
+ok

@@ -1,0 +1,370 @@
+# d_paint
+set r0 2048
+:command
+load r2 40
+le r2 0 done
+le 65 r2 invalid
+le 2048+8*r2 r0 done
+load r1 r0
+le r1 -1 invalid
+set r5 100000
+le r1 99999 string
+le r1 395999 invalid
+le 400000 r1 invalid
+set r5 400000
+:string
+load r2 r1
+le r2 0 next
+le r5-r1 r2 invalid
+set r2 r1+r2
+load r3 1+r0
+load r4 2+r0
+load r6 3+r0
+load r7 4+r0
+load r8 5+r0
+load r9 6+r0
+le r9 -1 invalid
+le 6 r9 invalid
+set r9 256*r9
+le 400 r3 next
+le r6 7 next
+set r6 r3+r6
+le r6 400 limit
+set r6 400
+:limit
+le 0 r7 top
+set r7 0
+:top
+le r8 740 bottom
+set r8 740
+:bottom
+le r8 r7 next
+le r8 r4 next
+set r4 4+r4
+:char
+le r2 r1 next
+le r8 r4 next
+set r1 1+r1
+load r10 r1
+le r10 0 unknown
+eq r10 10 newline
+le 65536 r10 unknown
+goto measure
+:unknown
+set r10 9633
+:measure
+set r11 16
+le 128 r10 wrap
+set r11 8
+:wrap
+le r3+r11 r6 draw
+load r5 1+r0
+le r6 -1+r5+r11 char
+set r3 r5
+set r4 24+r4
+le r8 r4 next
+:draw
+le r3 -1 advance
+le 16+r4 r7 advance
+load r10 400000+r10
+# Cache by physical glyph, since multiple characters can alias a tile.
+# 96512 holds the address of the initially zero bitmap after the font.
+store 96513 r0
+store 96514 r1
+store 96515 r2
+store 96516 r3
+store 96517 r4
+store 96518 r6
+store 96519 r7
+load r0 96512
+set r1 -465536+r10
+le r1 50331647 tile_32768
+set r1 -50331648+r1
+set r0 32768+r0
+:tile_32768
+le r1 25165823 tile_16384
+set r1 -25165824+r1
+set r0 16384+r0
+:tile_16384
+le r1 12582911 tile_8192
+set r1 -12582912+r1
+set r0 8192+r0
+:tile_8192
+le r1 6291455 tile_4096
+set r1 -6291456+r1
+set r0 4096+r0
+:tile_4096
+le r1 3145727 tile_2048
+set r1 -3145728+r1
+set r0 2048+r0
+:tile_2048
+le r1 1572863 tile_1024
+set r1 -1572864+r1
+set r0 1024+r0
+:tile_1024
+le r1 786431 tile_512
+set r1 -786432+r1
+set r0 512+r0
+:tile_512
+le r1 393215 tile_256
+set r1 -393216+r1
+set r0 256+r0
+:tile_256
+le r1 196607 tile_128
+set r1 -196608+r1
+set r0 128+r0
+:tile_128
+le r1 98303 tile_64
+set r1 -98304+r1
+set r0 64+r0
+:tile_64
+le r1 49151 tile_32
+set r1 -49152+r1
+set r0 32+r0
+:tile_32
+le r1 24575 tile_16
+set r1 -24576+r1
+set r0 16+r0
+:tile_16
+le r1 12287 tile_8
+set r1 -12288+r1
+set r0 8+r0
+:tile_8
+le r1 6143 tile_4
+set r1 -6144+r1
+set r0 4+r0
+:tile_4
+le r1 3071 tile_2
+set r1 -3072+r1
+set r0 2+r0
+:tile_2
+le r1 1535 tile_1
+set r1 -1536+r1
+set r0 1+r0
+:tile_1
+load r1 r0
+eq r1 1 cached
+store r0 1
+# Decode the two monotone font planes without losing either alpha tie.
+set r1 0
+:decode
+load r2 r10+r1
+load r3 256+r10+r1
+set r4 0
+load r5 96128+r4
+eq r5 r2 tie_128
+le r2 r5 alpha_128
+goto add_128
+:tie_128
+load r5 96384+r4
+le 1+r3 r5 alpha_128
+:add_128
+set r4 128+r4
+:alpha_128
+load r5 96064+r4
+eq r5 r2 tie_64
+le r2 r5 alpha_64
+goto add_64
+:tie_64
+load r5 96320+r4
+le 1+r3 r5 alpha_64
+:add_64
+set r4 64+r4
+:alpha_64
+load r5 96032+r4
+eq r5 r2 tie_32
+le r2 r5 alpha_32
+goto add_32
+:tie_32
+load r5 96288+r4
+le 1+r3 r5 alpha_32
+:add_32
+set r4 32+r4
+:alpha_32
+load r5 96016+r4
+eq r5 r2 tie_16
+le r2 r5 alpha_16
+goto add_16
+:tie_16
+load r5 96272+r4
+le 1+r3 r5 alpha_16
+:add_16
+set r4 16+r4
+:alpha_16
+load r5 96008+r4
+eq r5 r2 tie_8
+le r2 r5 alpha_8
+goto add_8
+:tie_8
+load r5 96264+r4
+le 1+r3 r5 alpha_8
+:add_8
+set r4 8+r4
+:alpha_8
+load r5 96004+r4
+eq r5 r2 tie_4
+le r2 r5 alpha_4
+goto add_4
+:tie_4
+load r5 96260+r4
+le 1+r3 r5 alpha_4
+:add_4
+set r4 4+r4
+:alpha_4
+load r5 96002+r4
+eq r5 r2 tie_2
+le r2 r5 alpha_2
+goto add_2
+:tie_2
+load r5 96258+r4
+le 1+r3 r5 alpha_2
+:add_2
+set r4 2+r4
+:alpha_2
+load r5 96001+r4
+eq r5 r2 tie_1
+le r2 r5 alpha_1
+goto add_1
+:tie_1
+load r5 96257+r4
+le 1+r3 r5 alpha_1
+:add_1
+set r4 1+r4
+:alpha_1
+load r5 96000+r4
+eq r5 r2 first
+goto cached
+:first
+load r5 96256+r4
+eq r5 r3 second
+goto cached
+:second
+store 96600+r1 r4
+set r1 1+r1
+le r1 255 decode
+# Leave direct-color tiles alone if either plane did not match.
+set r1 0
+:tint
+load r4 96600+r1
+load r5 67000+r4
+store 0+r10+r1 r5
+load r5 67256+r4
+store 256+r10+r1 r5
+load r5 67512+r4
+store 512+r10+r1 r5
+load r5 67768+r4
+store 768+r10+r1 r5
+load r5 68024+r4
+store 1024+r10+r1 r5
+load r5 68280+r4
+store 1280+r10+r1 r5
+set r1 1+r1
+le r1 255 tint
+:cached
+load r0 96513
+load r1 96514
+load r2 96515
+load r3 96516
+load r4 96517
+load r6 96518
+load r7 96519
+set r10 r10+r9
+set r5 100000+400*r4+r3
+le r4 -1+r7 clip
+le r8 15+r4 clip
+copy r10 r5 r11
+copy 16+r10 400+r5 r11
+copy 32+r10 800+r5 r11
+copy 48+r10 1200+r5 r11
+copy 64+r10 1600+r5 r11
+copy 80+r10 2000+r5 r11
+copy 96+r10 2400+r5 r11
+copy 112+r10 2800+r5 r11
+copy 128+r10 3200+r5 r11
+copy 144+r10 3600+r5 r11
+copy 160+r10 4000+r5 r11
+copy 176+r10 4400+r5 r11
+copy 192+r10 4800+r5 r11
+copy 208+r10 5200+r5 r11
+copy 224+r10 5600+r5 r11
+copy 240+r10 6000+r5 r11
+:advance
+set r3 r3+r11
+goto char
+:newline
+load r3 1+r0
+set r4 24+r4
+goto char
+:next
+set r0 8+r0
+goto command
+:clip
+le r4 -1+r7 skip_0
+le r8 r4 advance
+copy r10 r5 r11
+:skip_0
+le 1+r4 -1+r7 skip_1
+le r8 1+r4 advance
+copy 16+r10 400+r5 r11
+:skip_1
+le 2+r4 -1+r7 skip_2
+le r8 2+r4 advance
+copy 32+r10 800+r5 r11
+:skip_2
+le 3+r4 -1+r7 skip_3
+le r8 3+r4 advance
+copy 48+r10 1200+r5 r11
+:skip_3
+le 4+r4 -1+r7 skip_4
+le r8 4+r4 advance
+copy 64+r10 1600+r5 r11
+:skip_4
+le 5+r4 -1+r7 skip_5
+le r8 5+r4 advance
+copy 80+r10 2000+r5 r11
+:skip_5
+le 6+r4 -1+r7 skip_6
+le r8 6+r4 advance
+copy 96+r10 2400+r5 r11
+:skip_6
+le 7+r4 -1+r7 skip_7
+le r8 7+r4 advance
+copy 112+r10 2800+r5 r11
+:skip_7
+le 8+r4 -1+r7 skip_8
+le r8 8+r4 advance
+copy 128+r10 3200+r5 r11
+:skip_8
+le 9+r4 -1+r7 skip_9
+le r8 9+r4 advance
+copy 144+r10 3600+r5 r11
+:skip_9
+le 10+r4 -1+r7 skip_10
+le r8 10+r4 advance
+copy 160+r10 4000+r5 r11
+:skip_10
+le 11+r4 -1+r7 skip_11
+le r8 11+r4 advance
+copy 176+r10 4400+r5 r11
+:skip_11
+le 12+r4 -1+r7 skip_12
+le r8 12+r4 advance
+copy 192+r10 4800+r5 r11
+:skip_12
+le 13+r4 -1+r7 skip_13
+le r8 13+r4 advance
+copy 208+r10 5200+r5 r11
+:skip_13
+le 14+r4 -1+r7 skip_14
+le r8 14+r4 advance
+copy 224+r10 5600+r5 r11
+:skip_14
+le 15+r4 -1+r7 skip_15
+le r8 15+r4 advance
+copy 240+r10 6000+r5 r11
+:skip_15
+goto advance
+:invalid
+fail
+:done
+ok

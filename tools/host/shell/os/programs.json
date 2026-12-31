@@ -1,0 +1,383 @@
+{
+  "app": {
+    "instances": 8,
+    "slots": [],
+    "stages": [
+      ["u_rect", 0, 576, 64],
+      ["u_clock", 0, 50, 40],
+      ["u_overlap", 0, 640, 48],
+      ["u_move", 0, 59, 32],
+      ["u_cycle", 0, 65, 32]
+    ]
+  },
+  "u_rect": { "slots": [] },
+  "u_clock": { "slots": [] },
+  "u_overlap": { "slots": [] },
+  "u_move": { "slots": [] },
+  "u_cycle": { "slots": [] },
+  "command": {
+    "slots": [],
+    "stages": [
+      [
+        "aliases",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "user",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "revisions",
+        0,
+        null,
+        2000000
+      ]
+    ]
+  },
+  "message": {
+    "slots": []
+  },
+  "boot": {
+    "slots": []
+  },
+  "checkpoint": {
+    "slots": []
+  },
+  "revisions": {
+    "slots": []
+  },
+  "switch": {
+    "slots": []
+  },
+  "aliases": {
+    "slots": []
+  },
+  "user": {
+    "slots": []
+  },
+  "device": {
+    "slots": []
+  },
+  "versions": {
+    "slots": []
+  },
+  "a_control": {
+    "slots": []
+  },
+  "a_operation": {
+    "slots": []
+  },
+  "a_edit": {
+    "slots": []
+  },
+  "a_compare": {
+    "slots": []
+  },
+  "t_frame0": {
+    "slots": []
+  },
+  "t_signal": {
+    "slots": [],
+    "stages": [
+      [
+        "t_control",
+        0,
+        null,
+        2000000
+      ]
+    ]
+  },
+  "t_text": {
+    "slots": []
+  },
+  "t_control": {
+    "slots": []
+  },
+  "t_event": {
+    "slots": []
+  },
+  "t_session": {
+    "slots": []
+  },
+  "t_reply": {
+    "slots": []
+  },
+  "t_predict": {
+    "slots": []
+  },
+  "t_completion": {
+    "slots": []
+  },
+  "t_selection": {
+    "slots": []
+  },
+  "t_keyboard": {
+    "slots": []
+  },
+  "t_hint": {
+    "slots": []
+  },
+  "t_input": {
+    "slots": []
+  },
+  "t_output": {
+    "slots": []
+  },
+  "t_ime": {
+    "slots": [],
+    "stages": [
+      [
+        "t_edit",
+        0,
+        5000,
+        60000
+      ],
+      [
+        "t_roman",
+        5000,
+        13199,
+        42016
+      ],
+      [
+        "t_kana",
+        18199,
+        null,
+        2500000
+      ],
+      [
+        "t_finish",
+        0,
+        5000,
+        60000
+      ],
+      [
+        "t_input",
+        0,
+        5000,
+        60000
+      ],
+      [
+        "t_output",
+        0,
+        5000,
+        60000
+      ]
+    ]
+  },
+  "t_edit": {
+    "slots": []
+  },
+  "t_finish": {
+    "slots": []
+  },
+  "t_roman": {
+    "slots": []
+  },
+  "t_kana": {
+    "slots": []
+  },
+  "d_scene0": {
+    "slots": []
+  },
+  "d_scene1": {
+    "slots": []
+  },
+  "d_scene2": {
+    "slots": []
+  },
+  "d_validate": {
+    "slots": []
+  },
+  "d_theme": {
+    "slots": []
+  },
+  "d_skin": {
+    "slots": []
+  },
+  "d_design": {
+    "slots": []
+  },
+  "d_initialize": {
+    "slots": []
+  },
+  "d_palette": {
+    "slots": []
+  },
+  "d_preview": {
+    "slots": []
+  },
+  "d_measure": {
+    "slots": []
+  },
+  "d_cells": {
+    "slots": []
+  },
+  "d_scene": {
+    "slots": [],
+    "stages": [
+      [
+        "d_scene0",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_scene1",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_scene2",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_preview",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_measure",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_cells",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_raster",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_prepare",
+        -87448,
+        87448,
+        256
+      ],
+      [
+        "d_lcd",
+        -87448,
+        87448,
+        254986
+      ],
+      [
+        "d_blit",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_paint",
+        0,
+        null,
+        40000000
+      ]
+    ]
+  },
+  "d_raster": {
+    "slots": []
+  },
+  "d_paint": {
+    "slots": []
+  },
+  "d_coordinates": {
+    "slots": []
+  },
+  "d_tap": {
+    "slots": []
+  },
+  "d_lcd_palette": {
+    "slots": []
+  },
+  "d_prepare": {
+    "slots": []
+  },
+  "d_lcd": {
+    "slots": []
+  },
+  "d_blit": {
+    "slots": []
+  },
+  "d_touch": {
+    "slots": [],
+    "stages": [
+      [
+        "d_coordinates",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_tap",
+        0,
+        null,
+        2000000
+      ]
+    ]
+  },
+  "d_boot": {
+    "slots": [],
+    "stages": [
+      [
+        "d_validate",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_skin",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_design",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_initialize",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_palette",
+        0,
+        null,
+        2000000
+      ],
+      [
+        "d_lcd_palette",
+        0,
+        null,
+        2000000
+      ]
+    ]
+  },
+  "t_operation": {
+    "slots": [],
+    "stages": [
+      [
+        "t_frame0",
+        0,
+        8192,
+        1000000
+      ]
+    ]
+  }
+}

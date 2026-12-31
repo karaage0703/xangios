@@ -1,0 +1,44 @@
+# d_prepare
+store 0 0
+store 3 0
+copy 73020 280 14400
+load r0 87420
+le 0 1+r0 mode
+goto done
+:mode
+le r0 0 done
+eq r0 1 panel
+eq r0 2 panel
+eq r0 3 panel
+eq r0 4 panel
+eq r0 6 panel
+goto done
+:panel
+store 3 1
+load r1 87429
+le 0 1+r1 count
+goto done
+:count
+le r1 0 done
+set r2 0
+set r4 0
+:loop
+le r1 r2 finish
+le 16 r2 finish
+load r3 87432+r2
+le 0 1+r3 id
+goto skip
+:id
+le r3 0 skip
+le 257 r3 skip
+load r5 15186+8*r3
+eq r5 0 skip
+store 24+r4 r3
+set r4 1+r4
+:skip
+set r2 1+r2
+goto loop
+:finish
+store 0 r4
+:done
+ok

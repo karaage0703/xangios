@@ -1,0 +1,174 @@
+# The display has two 400x450 logical panes. Port 24 selects layout, tap or HID.
+# 25 is the input's y from the live xang frame. Rows 32..37 are the viewports.
+# 38 selects the input side, initially 0 (left). Ctrl+S swaps locally.
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+store 28 0
+store 29 0
+store 30 0
+eq r0 2 hid
+eq r0 1 tap
+le r1 110 invalid
+le 700 r1 invalid
+# Preserve the whole conversation. Width 300 is a 3/4-scale logical pane.
+set r4 -110+r1
+store 34 r4
+le r4 450 home
+store 32 50
+store 33 300
+goto dock
+:home
+store 32 0
+store 33 400
+:dock
+store 35 r4
+store 36 110
+set r5 740-r4
+le r5 270 short
+set r5 270
+:short
+store 37 r5
+ok
+:tap
+le r2 -1 invalid
+le 800 r2 invalid
+le r3 -1 invalid
+le 450 r3 invalid
+load r7 38
+le 400 r2 right
+eq r7 0 input
+goto conversation
+:right
+set r2 -400+r2
+eq r7 1 input
+:conversation
+load r4 32
+load r5 33
+load r6 34
+le 1+r2 r4 ignore
+le r4+r5 r2 ignore
+set r2 r2-r4
+eq r5 400 check
+# Invert 3/4 scaling for pointer events.
+set r7 r2
+:x
+le r7 2 scaleY
+set r7 -3+r7
+set r2 1+r2
+goto x
+:scaleY
+set r7 r3
+:y
+le r7 2 check
+set r7 -3+r7
+set r3 1+r3
+goto y
+:check
+le r6 r3 ignore
+goto emit
+:input
+load r4 36
+load r5 35
+load r6 37
+le 1+r3 r4 ignore
+le r4+r6 r3 ignore
+set r3 r3+r5-r4
+:emit
+store 28 1
+store 29 r2
+store 30 r3
+ok
+:hid
+# HID usage and modifier mask supplied by the board.
+load r4 31
+eq r4 1 ctrl
+eq r2 40 enter
+eq r2 41 escape
+eq r2 42 erase
+eq r2 43 tab
+eq r2 44 space
+eq r2 59 lang
+eq r2 60 mode
+eq r2 76 del
+eq r2 79 rightkey
+eq r2 80 leftkey
+eq r2 81 down
+eq r2 82 up
+le r3 32 ignore
+le 127 r3 ignore
+store 28 2
+store 29 -1
+store 30 r3
+ok
+:ctrl
+eq r2 4 all
+eq r2 7 dos
+eq r2 22 swap
+eq r2 24 undo
+eq r2 13 mode
+eq r2 15 lang
+goto ignore
+:swap
+load r4 38
+set r4 1-r4
+store 38 r4
+store 28 4
+store 29 r4
+ok
+# These shortcuts only fill the draft. Enter remains an explicit action.
+:dos
+store 28 3
+store 29 1
+ok
+:undo
+store 28 3
+store 29 2
+ok
+:all
+set r4 1
+goto key
+:mode
+set r4 114
+goto key
+:lang
+set r4 113
+goto key
+:enter
+set r4 13
+goto key
+:escape
+set r4 27
+goto key
+:erase
+set r4 8
+goto key
+:tab
+set r4 9
+goto key
+:space
+set r4 32
+goto key
+:del
+set r4 46
+goto key
+:rightkey
+set r4 39
+goto key
+:leftkey
+set r4 37
+goto key
+:down
+set r4 40
+goto key
+:up
+set r4 38
+:key
+store 28 2
+store 29 r4
+store 30 0
+:ignore
+ok
+:invalid
+fail

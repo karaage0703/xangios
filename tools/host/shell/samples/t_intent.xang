@@ -1,0 +1,768 @@
+# t_intent
+set r0 256
+set r1 r0
+:scan
+le 336 r1 unknown
+load r2 r1
+eq r2 -1 dispatch
+set r1 1+r1
+goto scan
+:dispatch
+eq r1 r0 unknown
+load r2 -1+r1
+eq r2 12290 punctuation
+eq r2 33 punctuation
+eq r2 63 punctuation
+goto request
+:punctuation
+set r1 -1+r1
+eq r1 r0 unknown
+:request
+eq r1-r0 6 length__state
+goto _state
+:length__state
+load r2 r0
+eq r2 47 _state_0
+goto _state
+:_state_0
+load r2 1+r0
+eq r2 115 _state_1
+goto _state
+:_state_1
+load r2 2+r0
+eq r2 116 _state_2
+goto _state
+:_state_2
+load r2 3+r0
+eq r2 97 _state_3
+goto _state
+:_state_3
+load r2 4+r0
+eq r2 116 _state_4
+goto _state
+:_state_4
+load r2 5+r0
+eq r2 101 _state_5
+goto _state
+:_state_5
+store 26 1
+ok
+:_state
+eq r1-r0 2 length__
+goto _
+:length__
+load r2 r0
+eq r2 29366 __0
+goto _
+:__0
+load r2 1+r0
+eq r2 24907 __1
+goto _
+:__1
+store 26 1
+ok
+:_
+eq r1-r0 6 length___1
+goto __6
+:length___1
+load r2 r0
+eq r2 29366 __0_1
+goto __6
+:__0_1
+load r2 1+r0
+eq r2 24907 __1_1
+goto __6
+:__1_1
+load r2 2+r0
+eq r2 12434 __2
+goto __6
+:__2
+load r2 3+r0
+eq r2 25945 __3
+goto __6
+:__3
+load r2 4+r0
+eq r2 12360 __4
+goto __6
+:__4
+load r2 5+r0
+eq r2 12390 __5
+goto __6
+:__5
+store 26 1
+ok
+:__6
+eq r1-r0 6 length__reset
+goto _reset
+:length__reset
+load r2 r0
+eq r2 47 _reset_0
+goto _reset
+:_reset_0
+load r2 1+r0
+eq r2 114 _reset_1
+goto _reset
+:_reset_1
+load r2 2+r0
+eq r2 101 _reset_2
+goto _reset
+:_reset_2
+load r2 3+r0
+eq r2 115 _reset_3
+goto _reset
+:_reset_3
+load r2 4+r0
+eq r2 101 _reset_4
+goto _reset
+:_reset_4
+load r2 5+r0
+eq r2 116 _reset_5
+goto _reset
+:_reset_5
+store 26 2
+ok
+:_reset
+eq r1-r0 4 length___2
+goto __7
+:length___2
+load r2 r0
+eq r2 12522 __0_2
+goto __7
+:__0_2
+load r2 1+r0
+eq r2 12475 __1_2
+goto __7
+:__1_2
+load r2 2+r0
+eq r2 12483 __2_1
+goto __7
+:__2_1
+load r2 3+r0
+eq r2 12488 __3_1
+goto __7
+:__3_1
+store 26 2
+ok
+:__7
+eq r1-r0 6 length___3
+goto __8
+:length___3
+load r2 r0
+eq r2 12522 __0_3
+goto __8
+:__0_3
+load r2 1+r0
+eq r2 12475 __1_3
+goto __8
+:__1_3
+load r2 2+r0
+eq r2 12483 __2_2
+goto __8
+:__2_2
+load r2 3+r0
+eq r2 12488 __3_2
+goto __8
+:__3_2
+load r2 4+r0
+eq r2 12375 __4_1
+goto __8
+:__4_1
+load r2 5+r0
+eq r2 12390 __5_1
+goto __8
+:__5_1
+store 26 2
+ok
+:__8
+eq r1-r0 7 length__move_
+goto _move_
+:length__move_
+load r2 r0
+eq r2 47 _move__0
+goto _move_
+:_move__0
+load r2 1+r0
+eq r2 109 _move__1
+goto _move_
+:_move__1
+load r2 2+r0
+eq r2 111 _move__2
+goto _move_
+:_move__2
+load r2 3+r0
+eq r2 118 _move__3
+goto _move_
+:_move__3
+load r2 4+r0
+eq r2 101 _move__4
+goto _move_
+:_move__4
+load r2 5+r0
+eq r2 32 _move__5
+goto _move_
+:_move__5
+load r3 6+r0
+le r3 48 unknown
+le 10 -48+r3 unknown
+store 27 -48+r3
+store 26 3
+ok
+:_move_
+eq r1-r0 6 length___4
+goto __9
+:length___4
+load r3 r0
+load r2 1+r0
+eq r2 30058 __1_4
+goto __9
+:__1_4
+load r2 2+r0
+eq r2 12395 __2_3
+goto __9
+:__2_3
+load r2 3+r0
+eq r2 32622 __3_3
+goto __9
+:__3_3
+load r2 4+r0
+eq r2 12356 __4_2
+goto __9
+:__4_2
+load r2 5+r0
+eq r2 12390 __5_2
+goto __9
+:__5_2
+le r3 48 unknown
+le 10 -48+r3 unknown
+store 27 -48+r3
+store 26 3
+ok
+:__9
+eq r1-r0 6 length___5
+goto __10
+:length___5
+load r2 r0
+eq r2 20013 __0_4
+goto __10
+:__0_4
+load r2 1+r0
+eq r2 22830 __1_5
+goto __10
+:__1_5
+load r2 2+r0
+eq r2 12395 __2_4
+goto __10
+:__2_4
+load r2 3+r0
+eq r2 32622 __3_4
+goto __10
+:__3_4
+load r2 4+r0
+eq r2 12356 __4_3
+goto __10
+:__4_3
+load r2 5+r0
+eq r2 12390 __5_3
+goto __10
+:__5_3
+store 27 5
+store 26 3
+ok
+:__10
+eq r1-r0 7 length___6
+goto __11
+:length___6
+load r2 r0
+eq r2 30495 __0_5
+goto __11
+:__0_5
+load r2 1+r0
+eq r2 12435 __1_6
+goto __11
+:__1_6
+load r2 2+r0
+eq r2 20013 __2_5
+goto __11
+:__2_5
+load r2 3+r0
+eq r2 12395 __3_5
+goto __11
+:__3_5
+load r2 4+r0
+eq r2 32622 __4_4
+goto __11
+:__4_4
+load r2 5+r0
+eq r2 12356 __5_4
+goto __11
+:__5_4
+load r2 6+r0
+eq r2 12390 __6_1
+goto __11
+:__6_1
+store 27 5
+store 26 3
+ok
+:__11
+eq r1-r0 6 length___7
+goto __12
+:length___7
+load r2 r0
+eq r2 20013 __0_6
+goto __12
+:__0_6
+load r2 1+r0
+eq r2 22830 __1_7
+goto __12
+:__1_7
+load r2 2+r0
+eq r2 12395 __2_6
+goto __12
+:__2_6
+load r2 3+r0
+eq r2 25171 __3_6
+goto __12
+:__3_6
+load r2 4+r0
+eq r2 12387 __4_5
+goto __12
+:__4_5
+load r2 5+r0
+eq r2 12390 __5_5
+goto __12
+:__5_5
+store 27 5
+store 26 3
+ok
+:__12
+eq r1-r0 6 length___8
+goto __13
+:length___8
+load r3 r0
+load r2 1+r0
+eq r2 30058 __1_8
+goto __13
+:__1_8
+load r2 2+r0
+eq r2 12395 __2_7
+goto __13
+:__2_7
+load r2 3+r0
+eq r2 25171 __3_7
+goto __13
+:__3_7
+load r2 4+r0
+eq r2 12387 __4_6
+goto __13
+:__4_6
+load r2 5+r0
+eq r2 12390 __5_6
+goto __13
+:__5_6
+le r3 48 unknown
+le 10 -48+r3 unknown
+store 27 -48+r3
+store 26 3
+ok
+:__13
+eq r1-r0 5 length__high
+goto _high
+:length__high
+load r2 r0
+eq r2 47 _high_0
+goto _high
+:_high_0
+load r2 1+r0
+eq r2 104 _high_1
+goto _high
+:_high_1
+load r2 2+r0
+eq r2 105 _high_2
+goto _high
+:_high_2
+load r2 3+r0
+eq r2 103 _high_3
+goto _high
+:_high_3
+load r2 4+r0
+eq r2 104 _high_4
+goto _high
+:_high_4
+store 26 4
+ok
+:_high
+eq r1-r0 5 length___9
+goto __14
+:length___9
+load r2 r0
+eq r2 27425 __0_7
+goto __14
+:__0_7
+load r2 1+r0
+eq r2 12399 __1_9
+goto __14
+:__1_9
+load r2 2+r0
+eq r2 22823 __2_8
+goto __14
+:__2_8
+load r2 3+r0
+eq r2 12365 __3_8
+goto __14
+:__3_8
+load r2 4+r0
+eq r2 12356 __4_7
+goto __14
+:__4_7
+store 26 4
+ok
+:__14
+eq r1-r0 2 length___10
+goto __15
+:length___10
+load r2 r0
+eq r2 39640 __0_8
+goto __15
+:__0_8
+load r2 1+r0
+eq r2 12356 __1_10
+goto __15
+:__1_10
+store 26 4
+ok
+:__15
+eq r1-r0 4 length__low
+goto _low
+:length__low
+load r2 r0
+eq r2 47 _low_0
+goto _low
+:_low_0
+load r2 1+r0
+eq r2 108 _low_1
+goto _low
+:_low_1
+load r2 2+r0
+eq r2 111 _low_2
+goto _low
+:_low_2
+load r2 3+r0
+eq r2 119 _low_3
+goto _low
+:_low_3
+store 26 5
+ok
+:_low
+eq r1-r0 5 length___11
+goto __16
+:length___11
+load r2 r0
+eq r2 27425 __0_9
+goto __16
+:__0_9
+load r2 1+r0
+eq r2 12399 __1_11
+goto __16
+:__1_11
+load r2 2+r0
+eq r2 23567 __2_9
+goto __16
+:__2_9
+load r2 3+r0
+eq r2 12373 __3_9
+goto __16
+:__3_9
+load r2 4+r0
+eq r2 12356 __4_8
+goto __16
+:__4_8
+store 26 5
+ok
+:__16
+eq r1-r0 2 length___12
+goto __17
+:length___12
+load r2 r0
+eq r2 20302 __0_10
+goto __17
+:__0_10
+load r2 1+r0
+eq r2 12356 __1_12
+goto __17
+:__1_12
+store 26 5
+ok
+:__17
+store 32 -1
+store 64 -1
+load r2 r0
+eq r2 47 _calc__0
+goto _calc_
+:_calc__0
+load r2 1+r0
+eq r2 99 _calc__1
+goto _calc_
+:_calc__1
+load r2 2+r0
+eq r2 97 _calc__2
+goto _calc_
+:_calc__2
+load r2 3+r0
+eq r2 108 _calc__3
+goto _calc_
+:_calc__3
+load r2 4+r0
+eq r2 99 _calc__4
+goto _calc_
+:_calc__4
+load r2 5+r0
+eq r2 32 _calc__5
+goto _calc_
+:_calc__5
+set r0 6+r0
+goto expression
+:_calc_
+load r2 r0
+eq r2 38651 __0_11
+goto __20
+:__0_11
+load r2 1+r0
+eq r2 21331 __1_15
+goto __20
+:__1_15
+load r2 2+r0
+eq r2 12391 __2_12
+goto __20
+:__2_12
+set r0 3+r0
+goto calc_suffix
+:__20
+load r2 r0
+eq r2 47 slash
+eq r2 45 calc_suffix
+le r2 47 app
+le r2 57 calc_suffix
+:app
+eq r1-r0 7 check_home
+goto suffix
+:check_home
+load r2 r0
+eq r2 12507 suffix_0
+goto suffix
+:suffix_0
+load r2 1+r0
+eq r2 12540 suffix_1
+goto suffix
+:suffix_1
+load r2 2+r0
+eq r2 12512 suffix_2
+goto suffix
+:suffix_2
+load r2 3+r0
+eq r2 12395 suffix_3
+goto suffix
+:suffix_3
+load r2 4+r0
+eq r2 25147 suffix_4
+goto suffix
+:suffix_4
+load r2 5+r0
+eq r2 12387 suffix_5
+goto suffix
+:suffix_5
+load r2 6+r0
+eq r2 12390 suffix_6
+goto suffix
+:suffix_6
+set r1 3+r0
+goto copy_name
+:suffix
+le r1-r0 4 __21
+load r2 -4+r1
+eq r2 12434 __0_12
+goto __21
+:__0_12
+load r2 -3+r1
+eq r2 38283 __1_16
+goto __21
+:__1_16
+load r2 -2+r1
+eq r2 12356 __2_13
+goto __21
+:__2_13
+load r2 -1+r1
+eq r2 12390 __3_12
+goto __21
+:__3_12
+set r1 -4+r1
+goto name
+:__21
+le r1-r0 5 __22
+load r2 -5+r1
+eq r2 12391 __0_13
+goto __22
+:__0_13
+load r2 -4+r1
+eq r2 36938 __1_17
+goto __22
+:__1_17
+load r2 -3+r1
+eq r2 12403 __2_14
+goto __22
+:__2_14
+load r2 -2+r1
+eq r2 12383 __3_13
+goto __22
+:__3_13
+load r2 -1+r1
+eq r2 12356 __4_11
+goto __22
+:__4_11
+set r1 -5+r1
+goto name
+:__22
+le r1-r0 5 __23
+load r2 -5+r1
+eq r2 12434 __0_14
+goto __23
+:__0_14
+load r2 -4+r1
+eq r2 36215 __1_18
+goto __23
+:__1_18
+load r2 -3+r1
+eq r2 21205 __2_15
+goto __23
+:__2_15
+load r2 -2+r1
+eq r2 12375 __3_14
+goto __23
+:__3_14
+load r2 -1+r1
+eq r2 12390 __4_12
+goto __23
+:__4_12
+set r1 -5+r1
+goto name
+:__23
+le r1-r0 4 __24
+load r2 -4+r1
+eq r2 12434 __0_15
+goto __24
+:__0_15
+load r2 -3+r1
+eq r2 35211 __1_19
+goto __24
+:__1_19
+load r2 -2+r1
+eq r2 12379 __2_16
+goto __24
+:__2_16
+load r2 -1+r1
+eq r2 12390 __3_15
+goto __24
+:__3_15
+set r1 -4+r1
+goto name
+:__24
+le r1-r0 4 __25
+load r2 -4+r1
+eq r2 12391 __0_16
+goto __25
+:__0_16
+load r2 -3+r1
+eq r2 36938 __1_20
+goto __25
+:__1_20
+load r2 -2+r1
+eq r2 12412 __2_17
+goto __25
+:__2_17
+load r2 -1+r1
+eq r2 12358 __3_16
+goto __25
+:__3_16
+set r1 -4+r1
+goto name
+:__25
+le r1-r0 4 __26
+load r2 -4+r1
+eq r2 12434 __0_17
+goto __26
+:__0_17
+load r2 -3+r1
+eq r2 22987 __1_21
+goto __26
+:__1_21
+load r2 -2+r1
+eq r2 12417 __2_18
+goto __26
+:__2_18
+load r2 -1+r1
+eq r2 12390 __3_17
+goto __26
+:__3_17
+set r1 -4+r1
+goto name
+:__26
+goto name
+:slash
+set r0 1+r0
+:name
+le 32 r1-r0 unknown
+:copy_name
+copy r0 32 r1-r0
+store 32+r1-r0 -1
+ok
+:calc_suffix
+le r1-r0 5 expression
+load r2 -5+r1
+eq r2 12434 expression_0
+goto expression
+:expression_0
+load r2 -4+r1
+eq r2 35336 expression_1
+goto expression
+:expression_1
+load r2 -3+r1
+eq r2 31639 expression_2
+goto expression
+:expression_2
+load r2 -2+r1
+eq r2 12375 expression_3
+goto expression
+:expression_3
+load r2 -1+r1
+eq r2 12390 expression_4
+goto expression
+:expression_4
+set r1 -5+r1
+:expression
+le r1 r0 unknown
+le 64 r1-r0 unknown
+set r4 r0
+set r5 64
+:symbol
+load r2 r4
+eq r2 32 skip
+eq r2 8722 minus
+eq r2 43 advance
+eq r2 45 advance
+le r2 47 unknown
+le 58 r2 unknown
+goto advance
+:minus
+set r2 45
+:advance
+store r5 r2
+set r5 1+r5
+:skip
+set r4 1+r4
+le r1 r4 copy_expression
+goto symbol
+:copy_expression
+store r5 -1
+ok
+:unknown
+store 26 8
+ok

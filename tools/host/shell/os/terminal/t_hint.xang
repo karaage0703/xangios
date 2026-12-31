@@ -1,0 +1,22 @@
+# t_hint
+load r0 24
+load r1 25
+load r2 26
+store 27 0
+eq r0 0 direct
+eq r1 2 choice
+le 1 r1 reading
+eq r2 113 toggle
+ok
+:direct
+store 27 1
+ok
+:choice
+store 27 2
+ok
+:reading
+store 27 3
+ok
+:toggle
+store 27 4
+ok

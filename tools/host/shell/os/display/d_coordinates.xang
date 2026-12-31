@@ -1,0 +1,90 @@
+# d_coordinates
+load r0 80
+le 0 1+r0 sign_0
+goto outside
+:sign_0
+le r0 0 outside
+le r0 64 outside
+le 335 r0 outside
+set r0 -65+r0
+set r1 0
+le r0 383 0_7
+set r0 -384+r0
+set r1 128+r1
+:0_7
+le r0 191 0_6
+set r0 -192+r0
+set r1 64+r1
+:0_6
+le r0 95 0_5
+set r0 -96+r0
+set r1 32+r1
+:0_5
+le r0 47 0_4
+set r0 -48+r0
+set r1 16+r1
+:0_4
+le r0 23 0_3
+set r0 -24+r0
+set r1 8+r1
+:0_3
+le r0 11 0_2
+set r0 -12+r0
+set r1 4+r1
+:0_2
+le r0 5 0_1
+set r0 -6+r0
+set r1 2+r1
+:0_1
+le r0 2 0_0
+set r0 -3+r0
+set r1 1+r1
+:0_0
+store 82 r1
+load r0 81
+le 0 1+r0 sign_1
+goto outside
+:sign_1
+le r0 0 outside
+le r0 63 outside
+le 544 r0 outside
+set r0 -64+r0
+set r1 0
+le r0 383 1_7
+set r0 -384+r0
+set r1 128+r1
+:1_7
+le r0 191 1_6
+set r0 -192+r0
+set r1 64+r1
+:1_6
+le r0 95 1_5
+set r0 -96+r0
+set r1 32+r1
+:1_5
+le r0 47 1_4
+set r0 -48+r0
+set r1 16+r1
+:1_4
+le r0 23 1_3
+set r0 -24+r0
+set r1 8+r1
+:1_3
+le r0 11 1_2
+set r0 -12+r0
+set r1 4+r1
+:1_2
+le r0 5 1_1
+set r0 -6+r0
+set r1 2+r1
+:1_1
+le r0 2 1_0
+set r0 -3+r0
+set r1 1+r1
+:1_0
+store 83 r1
+ok
+:outside
+store 82 -1
+store 83 -1
+ok

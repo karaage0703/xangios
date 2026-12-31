@@ -1,0 +1,112 @@
+# t_control
+load r0 80
+load r1 81
+load r2 82
+load r3 83
+load r4 84
+load r5 85
+load r6 86
+load r7 87
+load r8 88
+load r9 89
+store 39 0
+store 90 0
+le 1 r2 waiting
+eq r4 0 buttons
+eq r3 1 buttons
+store 39 1
+eq r0 1 submit
+:buttons
+eq r0 2 back
+eq r0 3 reset
+ok
+:submit
+store 82 1
+store 39 0
+eq r5 0 local
+eq r6 47 local
+store 90 1
+ok
+:local
+store 90 2
+ok
+:back
+eq r1 0 ignore
+store 90 3
+ok
+:reset
+eq r1 1 ignore
+eq r9 0 ignore
+store 90 4
+:ignore
+ok
+:waiting
+eq r0 5 failure
+eq r0 4 answer
+ok
+:answer
+eq r7 6 accept_6
+eq r7 2 open
+eq r7 1 accept_1
+eq r7 3 accept_3
+eq r7 4 accept_4
+eq r7 5 accept_5
+goto failure
+:open
+le r8 -1 failure
+le 7 r8 failure
+store 91 r8
+goto accept_2
+:accept_1
+store 92 r1
+store 93 0
+store 94 0
+store 90 5
+store 82 0
+ok
+:accept_2
+store 92 0
+store 93 1
+store 94 0
+store 90 6
+store 82 0
+ok
+:accept_3
+store 92 1
+store 93 1
+store 94 0
+store 90 7
+store 82 0
+ok
+:accept_4
+store 92 0
+store 93 0
+store 94 0
+store 90 8
+store 82 0
+ok
+:accept_5
+store 92 0
+store 93 1
+store 94 1
+store 90 9
+store 82 0
+ok
+:accept_6
+store 92 0
+store 93 0
+store 94 0
+store 90 11
+store 82 0
+ok
+:failure
+store 90 10
+store 82 0
+# The adapter supplies a failure kind. Unknown kinds use the generic message.
+load r10 95
+le r10 -1 unknown
+le 5 r10 unknown
+ok
+:unknown
+store 95 0
+ok

@@ -1,0 +1,157 @@
+# Choose a segmentation of the reading by cost, then render selected candidates.
+load r0 24
+set r1 0
+store 1001 8194
+:clear
+le r0 r1 begin
+set r1 1+r1
+store 1000+6*r1 100000000
+goto clear
+:begin
+set r1 0
+:source
+le r0 r1 backtrack
+load r6 1000+6*r1
+load r9 1006+6*r1
+le r9 14500+r6 known
+store 1006+6*r1 14500+r6
+store 1007+6*r1 8194
+store 1008+6*r1 r1
+store 1009+6*r1 0
+store 1010+6*r1 0
+:known
+load r3 8192
+set r2 r1
+:match
+le r0 r2 advance
+load r4 r3
+load r5 128+r2
+:search
+eq r4 0 advance
+load r11 r4
+eq r11 r5 found
+le r11 r5 right
+load r4 1+r4
+goto search
+:right
+load r4 2+r4
+goto search
+:found
+set r2 1+r2
+load r3 3+r4
+load r11 1+r3
+eq r11 0 match
+set r7 2+r3
+:variants
+eq r7 0 match
+load r10 1001+6*r1
+load r11 2+r7
+load r9 r10+r11
+load r11 1+r7
+set r8 r6+r9+r11
+load r10 3+r7
+le 1+r2 r0 internal
+load r9 r10
+set r8 r8+r9
+:internal
+load r9 1000+6*r2
+le r9 r8 next
+store 1000+6*r2 r8
+store 1001+6*r2 r10
+store 1002+6*r2 r1
+store 1003+6*r2 r7
+store 1004+6*r2 r3
+:next
+load r7 r7
+goto variants
+:advance
+set r1 1+r1
+goto source
+
+# Recover segment boundaries by following predecessor links.
+:backtrack
+set r1 r0
+set r2 0
+:link
+eq r1 0 focus
+load r6 1002+6*r1
+store 1005+6*r6 r1
+set r1 r6
+set r2 1+r2
+goto link
+:focus
+store 27 r2
+load r4 25
+le 0 r4 positive
+set r4 -1+r2
+:positive
+le 1+r4 r2 valid
+set r4 0
+:valid
+store 31 r4
+set r2 0
+set r5 0
+set r8 0
+:render
+le r0 r1 done
+load r6 1005+6*r1
+load r3 1004+6*r6
+load r7 1003+6*r6
+set r9 1
+eq r3 0 count
+load r9 1+r3
+set r9 1+r9
+:count
+load r10 6000+r5
+le 0 r10 wrap
+set r10 -1+r9
+:wrap
+le 1+r10 r9 ready
+set r10 0
+:ready
+store 6000+r5 r10
+eq r5 r4 selected
+goto pick
+:selected
+store 28 r10
+store 29 r9
+store 32 r8
+:pick
+eq r7 0 literal
+eq r10 0 copy
+eq 1+r10 r9 literal
+set r11 2+r3
+:choose
+eq r11 r7 skip
+set r10 -1+r10
+eq r10 0 override
+:skip
+load r11 r11
+eq r11 0 literal
+goto choose
+:override
+set r7 r11
+:copy
+load r9 4+r7
+le 421 r8+r9 long
+copy 5+r7 4000+r8 r9
+goto copied
+:literal
+set r9 r6-r1
+le 421 r8+r9 long
+copy 128+r1 4000+r8 r9
+:copied
+set r8 r8+r9
+eq r5 r4 mark
+goto continue
+:mark
+store 33 r8
+:continue
+set r1 r6
+set r5 1+r5
+goto render
+:long
+fail
+:done
+store 30 r8
+ok

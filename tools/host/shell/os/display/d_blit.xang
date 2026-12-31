@@ -1,0 +1,25 @@
+# d_blit
+load r3 50000
+eq r3 0 done
+set r0 50001
+set r1 125665
+set r4 64401
+:row
+set r2 90+r0
+:pixel
+load r3 r0
+le r3 -1 black
+copy r4+3*r3 r1 3
+goto advance
+:black
+copy 65169 r1 3
+:advance
+set r0 1+r0
+set r1 3+r1
+le 1+r0 r2 pixel
+copy -270+r1 130+r1 270
+copy -270+r1 530+r1 270
+set r1 930+r1
+le r0 64400 row
+:done
+ok

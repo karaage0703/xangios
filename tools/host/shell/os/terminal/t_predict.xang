@@ -1,0 +1,17 @@
+# Decide if the input port may request a completion. The model never
+# receives a command, a selection, a clause conversion or a mid-line edit.
+# 24 phase, 25 suffix, 26 selected, 27 allow, 28 first scalar, 29 length
+store 27 0
+load r0 24
+le 2 r0 done
+load r1 25
+load r2 26
+le 1 r1+r2 done
+load r0 29
+le 640 r0 done
+load r2 28
+eq r2 47 done
+eq r2 65295 done
+store 27 1
+:done
+ok

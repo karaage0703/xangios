@@ -1,0 +1,208 @@
+# t_edit
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+load r5 29
+load r6 30
+load r7 31
+load r8 32
+load r9 33
+eq r0 -4 output
+eq r0 -2 replace
+eq r0 -5 literal
+eq r0 -1 printable
+eq r0 113 toggle
+eq r0 8 erase
+eq r0 27 cancel
+eq r0 13 return
+eq r0 -3 execute
+eq r0 32 space
+eq r0 117 hira
+eq r0 118 kata
+eq r0 119 latin
+eq r0 120 latin
+eq r0 37 left
+eq r0 39 right
+# On-screen counterparts of Shift+Left and Shift+Right.
+eq r0 256 shrink
+eq r0 257 grow
+eq r0 9 tab
+eq r0 40 forward
+eq r0 38 backward
+goto output
+:replace
+set r3 0
+set r4 0
+set r5 0
+goto literal
+:toggle
+set r1 1-r1
+goto commit
+:erase
+le 2 r2 reading
+le 1 r4 shorten
+eq r3 0 emptyDelete
+set r3 -1+r3
+goto clear
+:shorten
+set r4 -1+r4
+eq r4 0 clear
+goto reading
+:emptyDelete
+store 48 3
+goto output
+:cancel
+load r10 1123
+eq r10 -1 finishN
+le 2 r2 reading
+le 1 r4 clear
+store 48 2
+goto output
+:return
+le 1 r4 commit
+:execute
+store 48 1
+:commit
+eq r2 1 finishN
+copy 2200 1200+r3 r5
+set r3 r3+r5
+goto clear
+:finishN
+store 41 1
+goto hira
+:space
+le 1 r4 convert
+store 2700 32
+set r6 1
+goto literal
+:convert
+eq r2 2 cycle
+set r2 2
+set r7 0
+store 43 1
+goto output
+:cycle
+eq r8 1 backward
+:forward
+eq r2 2 up
+goto output
+:up
+load r10 3200+r7
+store 3200+r7 1+r10
+goto output
+:backward
+eq r2 2 down
+goto output
+:down
+load r10 3200+r7
+store 3200+r7 -1+r10
+goto output
+:left
+eq r8 0 prev
+:shrink
+set r10 -1
+goto resize
+:right
+eq r8 0 next
+:grow
+set r10 1
+:resize
+# Cell 49 carries the request until t_ime replaces it with the candidate index.
+eq r2 2 adjust
+eq r2 1 startAdjust
+goto output
+:startAdjust
+store 49 r10
+goto convert
+:adjust
+store 49 r10
+goto output
+:tab
+eq r8 1 prev
+:next
+eq r2 2 moveRight
+goto output
+:moveRight
+set r7 1+r7
+goto output
+:prev
+eq r2 2 moveLeft
+goto output
+:moveLeft
+set r7 -1+r7
+goto output
+:hira
+eq r4 0 output
+set r2 5
+goto output
+:kata
+eq r4 0 output
+set r2 3
+goto output
+:latin
+eq r4 0 output
+set r2 4
+goto output
+:printable
+set r10 0
+:unicode
+le r6 r10 ascii
+load r11 2700+r10
+le 128 r11 literal
+set r10 1+r10
+goto unicode
+:ascii
+eq r1 0 literal
+le r2 1 append
+copy 2200 1200+r3 r5
+set r3 r3+r5
+set r4 0
+:append
+le 1+r9 r3+r4+r6 full
+copy 2700 1700+r4 r6
+set r4 r4+r6
+:reading
+set r2 1
+set r7 0
+goto output
+:literal
+le 1+r9 r3+r5+r6 full
+copy 2200 1200+r3 r5
+set r3 r3+r5
+copy 2700 1200+r3 r6
+set r3 r3+r6
+:clear
+set r2 0
+set r4 0
+set r5 0
+set r7 0
+goto output
+:full
+store 48 4
+ok
+:output
+store 25 r1
+store 26 r2
+store 27 r3
+store 28 r4
+store 29 r5
+store 31 r7
+eq r2 0 done
+eq r2 4 asTyped
+eq r2 1 incremental
+store 40 2
+eq r2 2 request
+goto done
+:request
+store 42 1
+goto done
+:incremental
+store 40 1
+goto done
+:asTyped
+copy 1700 2200 r4
+store 29 r4
+:done
+ok

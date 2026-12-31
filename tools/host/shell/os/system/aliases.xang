@@ -1,0 +1,31 @@
+# aliases
+load r0 32
+load r1 24
+set r2 2048
+:record
+le r1 0 done
+load r3 r2
+eq r0 r3 match
+goto next
+:match
+set r4 1
+:test
+le 1+r0 r4 found
+load r5 r2+r4
+load r6 32+r4
+set r4 1+r4
+eq r5 r6 test
+:next
+set r2 1+r2+r3
+load r3 r2
+set r2 1+r2+r3
+set r1 -1+r1
+goto record
+:found
+load r3 1+r2+r0
+le 1201 r3 bad
+copy 1+r2+r0 768 1+r3
+:done
+ok
+:bad
+fail

@@ -1,0 +1,414 @@
+# t_frame0
+store 4297 0
+store 4498 0
+store 4699 0
+store 4900 0
+store 5101 0
+store 5302 0
+store 5503 0
+store 5704 0
+store 5905 0
+store 6106 0
+store 6307 0
+store 6508 0
+store 6709 0
+store 6910 0
+store 7111 0
+store 7312 0
+store 7513 0
+store 7714 0
+store 7915 0
+load r2 128
+load r4 135
+load r5 197
+set r0 4298
+load r1 1024+6*r2
+copy 1025+6*r2 r0 r1
+set r0 r0+r1
+store 4297 -4298+r0
+set r0 6308
+load r1 1066+6*r2
+copy 1067+6*r2 r0 r1
+set r0 r0+r1
+store 6307 -6308+r0
+set r0 6107
+load r1 1108+7*r4
+copy 1109+7*r4 r0 r1
+set r0 r0+r1
+store 6106 -6107+r0
+set r0 5906
+load r1 4297
+copy 4298 r0 r1
+set r0 r0+r1
+eq r2 4 display
+goto endLCD
+:display
+copy 1171 r0 1
+set r0 1+r0
+load r6 197
+le 0 r6 positive_197
+copy 1172 r0 1
+set r0 1+r0
+set r6 -r6
+:positive_197
+set r11 0
+set r8 100
+set r7 0
+:loop_197_2
+le r8 r6 subtract_197_2
+goto emit_197_2
+:subtract_197_2
+set r6 r6-r8
+set r7 1+r7
+goto loop_197_2
+:emit_197_2
+eq r11+r7 0 skip_197_2
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_197_2
+set r8 10
+set r7 0
+:loop_197_1
+le r8 r6 subtract_197_1
+goto emit_197_1
+:subtract_197_1
+set r6 r6-r8
+set r7 1+r7
+goto loop_197_1
+:emit_197_1
+eq r11+r7 0 skip_197_1
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_197_1
+set r8 1
+set r7 0
+:loop_197_0
+le r8 r6 subtract_197_0
+goto emit_197_0
+:subtract_197_0
+set r6 r6-r8
+set r7 1+r7
+goto loop_197_0
+:emit_197_0
+store r0 48+r7
+set r0 1+r0
+:skip_197_0
+:endLCD
+store 5905 -5906+r0
+set r0 4097
+eq r2 0 home
+eq r2 1 lights
+eq r2 2 lines
+eq r2 3 rise
+eq r2 4 calc
+eq r2 6 menu
+fail
+:home
+load r1 4297
+copy 4298 r0 r1
+set r0 r0+r1
+goto summary
+:lights
+load r6 200
+store r0 48+r6
+set r0 1+r0
+load r6 201
+store r0 48+r6
+set r0 1+r0
+load r6 202
+store r0 48+r6
+set r0 1+r0
+load r6 203
+store r0 48+r6
+set r0 1+r0
+load r6 204
+store r0 48+r6
+set r0 1+r0
+load r6 205
+store r0 48+r6
+set r0 1+r0
+load r6 206
+store r0 48+r6
+set r0 1+r0
+load r6 207
+store r0 48+r6
+set r0 1+r0
+load r6 208
+store r0 48+r6
+set r0 1+r0
+copy 1173 r0 3
+set r0 3+r0
+eq r5 0 moves
+copy 1176 r0 3
+set r0 3+r0
+goto summary
+:moves
+load r6 199
+le 0 r6 positive_199
+copy 1179 r0 1
+set r0 1+r0
+set r6 -r6
+:positive_199
+set r11 0
+set r8 1000000000
+set r7 0
+:loop_199_9
+le r8 r6 subtract_199_9
+goto emit_199_9
+:subtract_199_9
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_9
+:emit_199_9
+eq r11+r7 0 skip_199_9
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_9
+set r8 100000000
+set r7 0
+:loop_199_8
+le r8 r6 subtract_199_8
+goto emit_199_8
+:subtract_199_8
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_8
+:emit_199_8
+eq r11+r7 0 skip_199_8
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_8
+set r8 10000000
+set r7 0
+:loop_199_7
+le r8 r6 subtract_199_7
+goto emit_199_7
+:subtract_199_7
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_7
+:emit_199_7
+eq r11+r7 0 skip_199_7
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_7
+set r8 1000000
+set r7 0
+:loop_199_6
+le r8 r6 subtract_199_6
+goto emit_199_6
+:subtract_199_6
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_6
+:emit_199_6
+eq r11+r7 0 skip_199_6
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_6
+set r8 100000
+set r7 0
+:loop_199_5
+le r8 r6 subtract_199_5
+goto emit_199_5
+:subtract_199_5
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_5
+:emit_199_5
+eq r11+r7 0 skip_199_5
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_5
+set r8 10000
+set r7 0
+:loop_199_4
+le r8 r6 subtract_199_4
+goto emit_199_4
+:subtract_199_4
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_4
+:emit_199_4
+eq r11+r7 0 skip_199_4
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_4
+set r8 1000
+set r7 0
+:loop_199_3
+le r8 r6 subtract_199_3
+goto emit_199_3
+:subtract_199_3
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_3
+:emit_199_3
+eq r11+r7 0 skip_199_3
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_3
+set r8 100
+set r7 0
+:loop_199_2
+le r8 r6 subtract_199_2
+goto emit_199_2
+:subtract_199_2
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_2
+:emit_199_2
+eq r11+r7 0 skip_199_2
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_2
+set r8 10
+set r7 0
+:loop_199_1
+le r8 r6 subtract_199_1
+goto emit_199_1
+:subtract_199_1
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_1
+:emit_199_1
+eq r11+r7 0 skip_199_1
+set r11 1
+store r0 48+r7
+set r0 1+r0
+:skip_199_1
+set r8 1
+set r7 0
+:loop_199_0
+le r8 r6 subtract_199_0
+goto emit_199_0
+:subtract_199_0
+set r6 r6-r8
+set r7 1+r7
+goto loop_199_0
+:emit_199_0
+store r0 48+r7
+set r0 1+r0
+:skip_199_0
+copy 1180 r0 1
+set r0 1+r0
+goto summary
+:lines
+load r10 200
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 201
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 202
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 203
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 204
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 205
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 206
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 207
+copy 1181+r10 r0 1
+set r0 1+r0
+load r10 208
+copy 1181+r10 r0 1
+set r0 1+r0
+copy 1184 r0 3
+set r0 3+r0
+load r1 1187+6*r5
+copy 1188+6*r5 r0 r1
+set r0 r0+r1
+le 1 r5 summary
+load r10 209
+copy 1181+r10 r0 1
+set r0 1+r0
+goto summary
+:rise
+copy 1211 r0 3
+set r0 3+r0
+load r6 200
+store r0 48+r6
+set r0 1+r0
+copy 1214 r0 6
+set r0 6+r0
+load r6 202
+store r0 48+r6
+set r0 1+r0
+copy 1220 r0 1
+set r0 1+r0
+load r6 199
+store r0 48+r6
+set r0 1+r0
+load r1 1221+6*r5
+copy 1222+6*r5 r0 r1
+set r0 r0+r1
+goto summary
+:calc
+copy 1239 r0 5
+set r0 5+r0
+load r6 200
+eq r6 3 overflow
+load r1 5905
+copy 5909 r0 -3+r1
+set r0 -3+r0+r1
+goto summary
+:overflow
+copy 1244 r0 3
+set r0 3+r0
+goto summary
+:menu
+copy 1288 r0 12
+set r0 12+r0
+:summary
+store 4096 -4097+r0
+set r0 4700
+eq r2 0 description
+eq r2 4 description
+load r1 4297
+copy 4298 r0 r1
+set r0 r0+r1
+copy 1300 r0 1
+set r0 1+r0
+:description
+load r1 4096
+copy 4097 r0 r1
+set r0 r0+r1
+store 4699 -4700+r0
+set r0 4901
+load r1 1309+25*r4
+copy 1310+25*r4 r0 r1
+set r0 r0+r1
+le 1 r2 reply
+store 5302 -4901+r0
+copy 4901 5303 -4901+r0
+:reply
+eq r0 4901 empty_405
+copy 1552 r0 1
+set r0 1+r0
+:empty_405
+load r1 4096
+copy 4097 r0 r1
+set r0 r0+r1
+store 4900 -4901+r0
+load r9 4900
+store 5101 r9
+copy 4901 5102 r9
+ok

@@ -1,0 +1,49 @@
+# a_control
+load r0 24
+load r6 33
+store 35 0
+eq r0 0 start
+eq r0 2 advance
+eq r0 3 advance
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+eq r4 1 invalid
+eq r1 1 read
+eq r1 2 edit
+eq r1 3 reject
+goto mismatch
+:read
+le 1 r3 mismatch
+le r2 0 mismatch
+goto accept
+:edit
+le 1 r2 mismatch
+le r3 0 mismatch
+:accept
+eq r4 0 issue
+:invalid
+store 35 r4
+goto advance
+:issue
+store 32 r1
+ok
+:reject
+le 1 r2+r3 mismatch
+store 35 6
+store 32 3
+ok
+:mismatch
+store 35 2
+goto advance
+:start
+set r6 6
+:advance
+store 33 -1+r6
+le r6 1 limit
+store 32 0
+ok
+:limit
+store 32 4
+ok

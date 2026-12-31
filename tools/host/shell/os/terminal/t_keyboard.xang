@@ -1,0 +1,31 @@
+# t_keyboard
+load r0 24
+load r1 25
+load r2 26
+load r3 27
+load r4 28
+load r5 29
+load r6 30
+load r7 31
+store 32 0
+eq r0 113 take
+eq r1 47 native
+le 1 r6 take
+eq r5 0 native
+eq r3 0 native
+eq r0 9 tab
+le 1 r4 take
+le 420 r7 native
+eq r0 -1 letter
+goto native
+:letter
+le r2 96 native
+le r2 122 take
+goto native
+:tab
+eq r4 2 take
+goto native
+:take
+store 32 1
+:native
+ok

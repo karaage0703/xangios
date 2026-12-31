@@ -1,0 +1,6 @@
+# Preserve bytecode, ROMs and the exact source bytes assembled on Windows.
+*.bin binary
+*.wasm binary
+*.gz binary
+*.xang text eol=lf
+*.sh text eol=lf

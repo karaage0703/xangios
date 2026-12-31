@@ -1,0 +1,266 @@
+# d_palette
+set r2 68600
+:unpack
+load r0 -68512+r2
+set r1 0
+le r0 8388607 8388608
+set r0 -8388608+r0
+set r1 128+r1
+:8388608
+le r0 4194303 4194304
+set r0 -4194304+r0
+set r1 64+r1
+:4194304
+le r0 2097151 2097152
+set r0 -2097152+r0
+set r1 32+r1
+:2097152
+le r0 1048575 1048576
+set r0 -1048576+r0
+set r1 16+r1
+:1048576
+le r0 524287 524288
+set r0 -524288+r0
+set r1 8+r1
+:524288
+le r0 262143 262144
+set r0 -262144+r0
+set r1 4+r1
+:262144
+le r0 131071 131072
+set r0 -131072+r0
+set r1 2+r1
+:131072
+le r0 65535 65536
+set r0 -65536+r0
+set r1 1+r1
+:65536
+store r2 r1
+set r1 0
+le r0 32767 32768
+set r0 -32768+r0
+set r1 128+r1
+:32768
+le r0 16383 16384
+set r0 -16384+r0
+set r1 64+r1
+:16384
+le r0 8191 8192
+set r0 -8192+r0
+set r1 32+r1
+:8192
+le r0 4095 4096
+set r0 -4096+r0
+set r1 16+r1
+:4096
+le r0 2047 2048
+set r0 -2048+r0
+set r1 8+r1
+:2048
+le r0 1023 1024
+set r0 -1024+r0
+set r1 4+r1
+:1024
+le r0 511 512
+set r0 -512+r0
+set r1 2+r1
+:512
+le r0 255 256
+set r0 -256+r0
+set r1 1+r1
+:256
+store 5+r2 r1
+set r1 0
+le r0 127 128
+set r0 -128+r0
+set r1 128+r1
+:128
+le r0 63 64
+set r0 -64+r0
+set r1 64+r1
+:64
+le r0 31 32
+set r0 -32+r0
+set r1 32+r1
+:32
+le r0 15 16
+set r0 -16+r0
+set r1 16+r1
+:16
+le r0 7 8
+set r0 -8+r0
+set r1 8+r1
+:8
+le r0 3 4
+set r0 -4+r0
+set r1 4+r1
+:4
+le r0 1 2
+set r0 -2+r0
+set r1 2+r1
+:2
+le r0 0 1
+set r0 -1+r0
+set r1 1+r1
+:1
+store 10+r2 r1
+set r2 1+r2
+le r2 68604 unpack
+set r2 67000
+set r8 68600
+:channel_0
+load r3 3+r8
+load r4 r8
+set r1 r4
+set r6 127
+set r5 0
+:level_0
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_0
+set r6 r6+r3-r4
+le r6 -1 down_0
+le r6 254 level_0
+set r1 1+r1
+set r6 -255+r6
+goto level_0
+:down_0
+set r1 -1+r1
+set r6 255+r6
+goto level_0
+:next_0
+set r8 5+r8
+le r8 68610 channel_0
+set r2 256+r2
+set r8 68600
+:channel_1
+load r3 3+r8
+load r4 1+r8
+set r1 r4
+set r6 127
+set r5 0
+:level_1
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_1
+set r6 r6+r3-r4
+le r6 -1 down_1
+le r6 254 level_1
+set r1 1+r1
+set r6 -255+r6
+goto level_1
+:down_1
+set r1 -1+r1
+set r6 255+r6
+goto level_1
+:next_1
+set r8 5+r8
+le r8 68610 channel_1
+set r2 256+r2
+set r8 68600
+:channel_2
+load r3 2+r8
+load r4 r8
+set r1 r4
+set r6 127
+set r5 0
+:level_2
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_2
+set r6 r6+r3-r4
+le r6 -1 down_2
+le r6 254 level_2
+set r1 1+r1
+set r6 -255+r6
+goto level_2
+:down_2
+set r1 -1+r1
+set r6 255+r6
+goto level_2
+:next_2
+set r8 5+r8
+le r8 68610 channel_2
+set r2 256+r2
+set r8 68600
+:channel_3
+load r3 4+r8
+load r4 r8
+set r1 r4
+set r6 127
+set r5 0
+:level_3
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_3
+set r6 r6+r3-r4
+le r6 -1 down_3
+le r6 254 level_3
+set r1 1+r1
+set r6 -255+r6
+goto level_3
+:down_3
+set r1 -1+r1
+set r6 255+r6
+goto level_3
+:next_3
+set r8 5+r8
+le r8 68610 channel_3
+set r2 256+r2
+set r8 68600
+:channel_4
+load r3 r8
+load r4 2+r8
+set r1 r4
+set r6 127
+set r5 0
+:level_4
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_4
+set r6 r6+r3-r4
+le r6 -1 down_4
+le r6 254 level_4
+set r1 1+r1
+set r6 -255+r6
+goto level_4
+:down_4
+set r1 -1+r1
+set r6 255+r6
+goto level_4
+:next_4
+set r8 5+r8
+le r8 68610 channel_4
+set r2 256+r2
+set r8 68600
+:channel_5
+load r3 2+r8
+load r4 1+r8
+set r1 r4
+set r6 127
+set r5 0
+:level_5
+load r7 r2+r5
+store r2+r5 256*r7+r1
+set r5 1+r5
+le 256 r5 next_5
+set r6 r6+r3-r4
+le r6 -1 down_5
+le r6 254 level_5
+set r1 1+r1
+set r6 -255+r6
+goto level_5
+:down_5
+set r1 -1+r1
+set r6 255+r6
+goto level_5
+:next_5
+set r8 5+r8
+le r8 68610 channel_5
+set r2 256+r2
+ok

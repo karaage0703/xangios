@@ -1,0 +1,23 @@
+# Step: 54=position 55=velocity 56=acceleration 57=min 58=max. Clamp at bounds.
+load r0 54
+load r1 55
+load r2 56
+load r3 57
+load r4 58
+le r3 r4 valid
+fail
+:valid
+set r0 r0+r1
+le r0 -1+r3 low
+le 1+r4 r0 high
+store 54 r0
+store 55 r1+r2
+ok
+:low
+store 54 r3
+store 55 0
+ok
+:high
+store 54 r4
+store 55 0
+ok

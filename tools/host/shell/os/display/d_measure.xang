@@ -1,0 +1,95 @@
+# d_measure
+load r9 12314
+load r10 27
+load r11 28
+set r0 0
+:field
+eq r0 0 draft
+le 2*r9 -1+r0 done
+set r1 13415+921*r0
+eq r0 2 second
+eq r0 4 second
+eq r0 6 second
+eq r0 8 second
+eq r0 10 second
+eq r0 12 second
+set r3 304
+goto begin
+:second
+set r1 -280+r1
+set r3 336
+goto begin
+:draft
+set r1 39000
+set r3 264
+:begin
+store 100+10*r0 r1
+load r2 r1
+set r2 1+r1+r2
+set r1 1+r1
+set r4 0
+set r5 0
+set r8 0
+:next
+le r2 r1 finish
+load r6 r1
+eq r6 10 put
+set r7 8
+le r6 127 width
+set r7 16
+:width
+le r4+r7 r3 put
+set r4 0
+set r5 24+r5
+:put
+le 1 r0 advance
+# Cells 108 and 109 hold the insertion point after wrapping, before this glyph.
+eq r1 39001+r11 caret
+goto checkMark
+:caret
+store 108 r4
+store 109 r5
+:checkMark
+eq r1 39001+r10 mark
+goto marked
+:mark
+store 104 r4
+store 105 r5
+:marked
+eq r1 39000+r11 last
+goto advance
+:last
+eq r6 10 lineEnd
+store 106 r4+r7
+store 107 r5
+goto advance
+:lineEnd
+store 106 r4
+store 107 r5
+:advance
+eq r6 10 newline
+set r4 r4+r7
+le r4 r8 inc
+set r8 r4
+goto inc
+:newline
+set r4 0
+set r5 24+r5
+:inc
+set r1 1+r1
+goto next
+:finish
+le 1 r0 measured
+eq r1 39001+r11 atEnd
+goto measured
+:atEnd
+store 108 r4
+store 109 r5
+:measured
+store 101+10*r0 24+r5
+store 102+10*r0 r8
+store 103+10*r0 r4
+set r0 1+r0
+goto field
+:done
+ok

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>xangiOS ライブ観覧</title>
+<style>
+body {
+  margin:0;
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#101020;
+  color:#eee;
+  font:16px/2 system-ui,sans-serif;
+}
+canvas {width:400px;max-width:100%;height:auto;max-height:calc(100% - 2em);object-fit:contain}
+</style>
+<div role="status"></div>
+<canvas hidden width="400" height="740" aria-label="xangiOS の画面"></canvas>
+<script>
+"use strict";
+const message = document.querySelector('[role="status"]');
+const canvas = document.querySelector("canvas");
+const graphics = canvas.getContext("2d");
+graphics.globalCompositeOperation = "copy";
+let session;
+
+function stop() {
+  session?.abort();
+  canvas.hidden = true;
+  graphics.clearRect(0, 0, canvas.width, canvas.height);
+  message.textContent = "";
+}
+
+async function watch() {
+  stop();
+  const view = location.hash.slice(1);
+  if (!/^[0-9a-f]{64}$/.test(view)) {
+    message.textContent = "閲覧リンクが正しくありません";
+    return;
+  }
+
+  session = new AbortController();
+  const {signal} = session;
+  const current = () => !signal.aborted && location.hash === "#" + view;
+  let after = 0;
+  let delay = 1000;
+  message.textContent = "画面を待っています";
+  while (current()) {
+    try {
+      const response = await fetch("/watch", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({view, after}),
+        cache: "no-store",
+        redirect: "error",
+        credentials: "omit",
+        signal
+      });
+      if (!current()) return;
+      if (response.status === 429 || response.status >= 500) throw new Error();
+      if (response.status === 200) {
+        const sequence = response.headers.get("X-Sequence");
+        const next = Number(sequence);
+        if (!/^[0-9]+$/.test(sequence) || !Number.isSafeInteger(next) || next <= after ||
+            !/^image\/png(?:;|$)/i.test(response.headers.get("Content-Type"))) {
+          throw new Error();
+        }
+        const frame = await createImageBitmap(await response.blob());
+        try {
+          // Decoding can finish after the viewer has switched links.
+          if (!current()) return;
+          graphics.drawImage(frame, 0, 0, canvas.width, canvas.height);
+          canvas.hidden = false;
+          after = next;
+        } finally {
+          frame.close();
+        }
+      } else if (response.status !== 204) {
+        stop();
+        message.textContent = response.status === 404 ? "閲覧リンクが失効しました" : "観覧を終了しました";
+        return;
+      }
+      delay = 1000;
+      message.textContent = after ? "観覧中" : "画面を待っています";
+    } catch {
+      if (!current()) return;
+      message.textContent = "再接続中";
+      await new Promise(resolve => setTimeout(resolve, delay));
+      delay = Math.min(delay * 2, 10000);
+    }
+  }
+}
+
+addEventListener("hashchange", watch);
+addEventListener("pagehide", stop);
+addEventListener("pageshow", event => {
+  if (event.persisted) watch();
+});
+watch();
+</script>
+</html>

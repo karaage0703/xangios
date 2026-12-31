@@ -1,0 +1,109 @@
+# versions
+load r0 24
+load r1 25
+set r3 128
+set r2 3184
+le r1 0 bad
+le 9 r1 bad
+eq r0 2 new
+eq r0 4 factory
+eq r0 3 parent
+goto history
+:new
+load r4 r2
+set r2 1+r2+r4
+load r4 r2
+copy 1+r2 r3 r4
+set r3 r3+r4
+set r2 1+r2+r4
+copy 32 r3 3
+set r3 3+r3
+set r2 3184
+load r4 r2
+le r4 8 id
+set r4 8
+:id
+copy 1+r2 r3 r4
+set r3 r3+r4
+copy 35 r3 14
+set r3 14+r3
+goto history
+:parent
+le r1 1 factory
+copy 49 r3 10
+set r3 10+r3
+load r4 r2
+set r2 1+r2+r4
+load r4 r2
+copy 1+r2 r3 r4
+set r3 r3+r4
+set r2 1+r2+r4
+goto history
+:factory
+copy 59 r3 10
+set r3 10+r3
+:history
+store 26 -128+r3
+set r2 3184
+set r3 384
+:row
+eq r8 0 first
+copy 69 r3 1
+set r3 1+r3
+:first
+load r4 r2
+le r4 8 display
+set r4 8
+:display
+copy 1+r2 r3 r4
+set r3 r3+r4
+copy 70 r3 2
+set r3 2+r3
+load r4 r2
+set r2 1+r2+r4
+load r4 r2
+copy 1+r2 r3 r4
+set r3 r3+r4
+set r2 1+r2+r4
+load r6 r2
+set r2 1+r2
+eq r6 0 next
+copy 72 r3 3
+set r3 3+r3
+set r5 160
+:path
+load r7 r2
+set r4 r7
+le r4 r5 cut
+set r4 r5
+:cut
+le r4 0 skip
+copy 1+r2 r3 r4
+set r3 r3+r4
+set r5 r5-r4
+:skip
+set r2 1+r2+r7
+set r6 -1+r6
+eq r6 0 next
+le r5 0 path
+copy 75 r3 1
+set r3 1+r3
+set r5 -1+r5
+eq r5 0 path
+copy 76 r3 1
+set r3 1+r3
+set r5 -1+r5
+goto path
+:next
+set r8 1+r8
+le 1100 -384+r3 limit
+le r1 r8 done
+goto row
+:limit
+store 27 1100
+ok
+:done
+store 27 -384+r3
+ok
+:bad
+fail

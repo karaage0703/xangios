@@ -1,0 +1,13 @@
+# Local or revision reply. 24=app, 25=source length.
+# 26=length retained in history, 27=length on top of the app.
+load r0 24
+load r1 25
+le r1 1200 record
+set r1 1200
+:record
+store 26 r1
+store 27 0
+eq r0 0 done
+store 27 r1
+:done
+ok

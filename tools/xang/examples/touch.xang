@@ -1,0 +1,21 @@
+# Initialize x to 30. On a tap, remember the horizontal coordinate.
+load r0 32
+eq r0 0 init
+eq r0 2 tap
+goto draw
+:init
+store 40 30
+goto draw
+:tap
+copy 33 40 1
+
+:draw
+# Fill with RGB 0x112233, then paint a circle in 0x0099ff.
+store 128 1
+store 129 1122867
+store 136 3
+store 137 39423
+copy 40 138 1
+store 139 120
+store 140 20
+ok

@@ -1,0 +1,38 @@
+# Event, input, output, wait flag, initial data, remaining and elapsed milliseconds.
+load r0 24
+copy 54 30 5
+eq r0 0 boot
+le r0 0 invalid
+le 4 r0 invalid
+load r1 60
+load r2 61
+le r1 0 invalid
+le 1001 r1 invalid
+le 0 r2 check
+:invalid
+fail
+# Expiration takes priority over data read at the deadline.
+:check
+le r1 r2 empty
+eq r0 1 packet
+eq r0 2 empty
+# No data yet. Preserve state and wait for the remaining interval.
+store 60 r1-r2
+store 35 1
+ok
+:empty
+copy 40 4 5
+goto run
+:packet
+copy 25 4 5
+:run
+call 1
+copy 18 30 5
+goto finish
+:boot
+copy 36 0 24
+:finish
+copy 2 35 1
+load r3 2
+store 60 1000*r3
+ok

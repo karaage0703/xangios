@@ -1,0 +1,45 @@
+# Select the built-in or user action and the /source argument.
+# 31=user opcode, 26=built-in, 27=output opcode, 28:29=path slice.
+call 1
+call 2
+copy 25 31 1
+store 24 0
+copy 30 25 1
+call 3
+load r0 26
+eq r0 0 extension
+goto dispatch
+:extension
+load r0 31
+:dispatch
+store 27 r0
+eq r0 5 source
+ok
+:source
+load r1 32
+set r2 0
+:space
+le r1 r2 default
+load r3 33+r2
+set r2 1+r2
+eq r3 32 trim
+goto space
+:trim
+le r1 r2 default
+load r3 33+r2
+le 33 r3 end
+set r2 1+r2
+goto trim
+:end
+load r3 32+r1
+le 33 r3 path
+set r1 -1+r1
+goto end
+:path
+store 28 33+r2
+store 29 r1-r2
+ok
+:default
+store 28 0
+store 29 0
+ok

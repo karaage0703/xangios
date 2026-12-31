@@ -1,0 +1,60 @@
+{
+  "chat": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "enum": ["chat", "rewrite", "undo", "factory"] },
+      "text": { "type": "string" },
+      "next": {
+        "type": "array", "maxItems": 3,
+        "items": { "type": "string", "maxLength": 10 }
+      }
+    },
+    "additionalProperties": false,
+    "required": ["action", "text", "next"]
+  },
+  "editor": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "enum": ["read", "edit", "reject"] },
+        "summary": { "type": "string" },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "path": { "type": "string" }, "offset": { "type": "integer" } },
+            "required": ["path", "offset"],
+            "additionalProperties": false
+          }
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "op": { "type": "string", "enum": ["replace", "write", "base64", "delete"] },
+              "before": { "type": "string" },
+              "after": { "type": "string" }
+            },
+            "required": ["path", "op", "before", "after"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["action", "summary", "reads", "edits"],
+      "additionalProperties": false
+    },
+    "sources": ["tools/host/external/skin.json", "tools/host/external/chat.txt"],
+    "guide": "tools/host/external/author.txt",
+    "errors": [
+      "",
+      "応答が48KiBを超過",
+      "操作と配列が不一致",
+      "読取は一度に8件まで",
+      "要約は日本語160字以内の1行",
+      "変更項目が多すぎます",
+      "編集依頼ではありません"
+    ]
+  }
+}

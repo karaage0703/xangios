@@ -1,0 +1,58 @@
+# d_lcd_palette
+set r0 0
+:color
+load r1 50001+2*r0
+load r2 50002+2*r0
+set r1 r1+256*r2
+set r2 0
+set r3 0
+:extract_11
+le r1 2047 scale_11
+set r1 -2048+r1
+set r3 1+r3
+goto extract_11
+:scale_11
+set r3 15+255*r3
+set r2 256*r2
+:divide_11
+le r3 30 next_11
+set r3 -31+r3
+set r2 1+r2
+goto divide_11
+:next_11
+set r3 0
+:extract_5
+le r1 31 scale_5
+set r1 -32+r1
+set r3 1+r3
+goto extract_5
+:scale_5
+set r3 31+255*r3
+set r2 256*r2
+:divide_5
+le r3 62 next_5
+set r3 -63+r3
+set r2 1+r2
+goto divide_5
+:next_5
+set r3 0
+:extract_0
+le r1 0 scale_0
+set r1 -1+r1
+set r3 1+r3
+goto extract_0
+:scale_0
+set r3 15+255*r3
+set r2 256*r2
+:divide_0
+le r3 30 next_0
+set r3 -31+r3
+set r2 1+r2
+goto divide_0
+:next_0
+store 64401+3*r0 r2
+store 64402+3*r0 r2
+store 64403+3*r0 r2
+set r0 1+r0
+le r0 255 color
+ok

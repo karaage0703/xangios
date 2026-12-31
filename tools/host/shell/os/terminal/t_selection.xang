@@ -1,0 +1,48 @@
+# t_selection
+# 24..26: key, selection flag, shift. 28: draft length in code points.
+# 27: action. 25: next selection flag. 29..30: selected span.
+load r0 24
+load r1 25
+load r2 26
+store 25 0
+eq r0 1 select
+eq r1 0 enter
+eq r0 37 start
+eq r0 39 finish
+eq r0 8 clear
+eq r0 46 clear
+eq r0 -1 replace
+eq r0 -5 replace
+eq r0 32 replace
+eq r0 27 deselect
+:enter
+eq r2 0 end
+eq r0 13 newline
+goto end
+:select
+store 27 1
+store 25 1
+store 29 0
+load r3 28
+store 30 r3
+ok
+:start
+store 27 6
+ok
+:finish
+store 27 7
+ok
+:clear
+store 27 2
+ok
+:replace
+store 27 3
+ok
+:deselect
+store 27 4
+ok
+:newline
+store 27 5
+ok
+:end
+ok
