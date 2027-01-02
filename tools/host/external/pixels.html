@@ -10,12 +10,46 @@ body {display:grid;place-items:center;height:100dvh;overflow:hidden}
 main {position:relative;width:min(100vw,54.054054dvh)}
 main.wide {width:min(100vw,129.72973dvh)}
 canvas {display:block;width:100%;height:auto;touch-action:none;user-select:none;image-rendering:pixelated}
-/* Browser keyboard port only. All visible text and controls are framebuffer pixels. */
+/* Transparent IME port. The terminal below the optional launcher is a framebuffer. */
 textarea {position:absolute;box-sizing:border-box;resize:none;overflow:hidden;touch-action:manipulation;
   border:0;outline:none;padding:0;margin:0;appearance:none;background:transparent;font-size:16px;
   color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent}
 textarea::selection {background:transparent}
+/* Keep the shell surface and IME coordinates intact when an app is mounted. */
+body.installed {grid-template-rows:54px minmax(0,1fr)}
+body.installed main {width:min(100vw,calc((100dvh - 54px)*400/740))}
+body.installed main.wide {width:min(100vw,calc((100dvh - 54px)*960/740))}
+#dock {display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;
+  width:min(100%,960px);padding:6px 12px;color:#a9cbd8;font:600 14px system-ui,sans-serif}
+#dock[hidden],iframe[hidden]{display:none}
+#dock button {max-width:70vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background:#8debd0;
+ color:#102b35;border:none;border-radius:6px;font:700 15px system-ui,sans-serif;
+ min-height:42px;cursor:pointer;padding:7px 14px}
+#dock button:disabled{opacity:.6}
+#appList {position:fixed;inset:54px max(12px,calc(50vw - 468px)) auto auto;
+ width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 84px);box-sizing:border-box;
+ overflow:auto;padding:6px;border:1px solid #495173;border-radius:8px;background:#191b32;
+ box-shadow:0 12px 32px #0006;z-index:1}
+#appList button {display:block;width:100%;text-align:left;border-radius:3px;min-height:46px;
+ color:#f5f6ff;background:transparent;max-width:none;white-space:normal;overflow-wrap:anywhere}
+#appList button:hover,#appList button:focus-visible{background:#293552;color:#8debd0}
+#dock button:focus-visible{outline:2px solid #ffc34c;outline-offset:-2px}
+#appList button[data-page]{color:#8debd0}
+#dock kbd {margin-left:10px;font-size:13px}
+@media(max-width:440px){#appList {position:fixed;inset:54px max(12px,calc(50vw - 468px)) auto auto;
+ width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 84px);box-sizing:border-box;
+ overflow:auto;padding:6px;border:1px solid #495173;border-radius:8px;background:#191b32;
+ box-shadow:0 12px 32px #0006;z-index:1}
+#appList button {display:block;width:100%;text-align:left;border-radius:3px;min-height:46px;
+ color:#f5f6ff;background:transparent;max-width:none;white-space:normal;overflow-wrap:anywhere}
+#appList button:hover,#appList button:focus-visible{background:#293552;color:#8debd0}
+#dock button:focus-visible{outline:2px solid #ffc34c;outline-offset:-2px}
+#appList button[data-page]{color:#8debd0}
+#dock kbd {display:none}}
+#foreground {position:fixed;inset:0;z-index:2;width:100vw;height:100dvh;background:#0c1c27;border:0}
 </style>
+<nav id="dock" hidden><span>AI Shell</span><button id="openPlayer" aria-controls="appList" aria-expanded="false"><span></span><kbd>/app</kbd></button><div id="appList" hidden></div></nav>
+<iframe hidden title="xangiOS アプリ" id="foreground"></iframe>
 <main>
 <canvas width="400" height="740" aria-label="xangiOS"></canvas>
 <textarea hidden inputmode="text" aria-label="Keyboard" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
@@ -40,7 +74,7 @@ try {
   if (options.get("factory") === "1") {
     localStorage.removeItem(bootKey());
     options.delete("factory");
-    history.replaceState(null, "", "/" + (options.size ? "?" + options : ""));
+    history.replaceState(null, "", location.pathname + (options.size ? "?" + options : ""));
   } else revision = localStorage.getItem(bootKey()) || "";
 } catch {}
 // Keep the same tab, draft and game when the window crosses the breakpoint.
@@ -66,8 +100,71 @@ function alignInput(rect) {
   device.hidden = false;
   revealInput();
 }
+const dock=document.getElementById('dock'), player=document.getElementById('foreground');
+let openSession;
+const launcher=document.getElementById('openPlayer');
+const list=document.getElementById('appList');
+function closeList(){
+  list.hidden=true;
+  launcher.setAttribute('aria-expanded','false');
+}
+launcher.onclick=()=>{
+  if(!list.hidden)return closeList();
+  if(composing||launcher.disabled)return;
+  if(launcher.dataset.catalog)send('play','/apps 1');
+  else send('play');
+};
+function showList({choices,number,more}){
+  list.replaceChildren();
+  function add(label,query,paging=false){
+    const button=document.createElement('button');
+    button.textContent=label;
+    if(paging)button.dataset.page='';
+    button.onclick=()=>{ closeList(); launcher.focus(); send('play',query); };
+    list.append(button);
+  }
+  if(number>1)add('前のページ','/apps '+(number-1),true);
+  for(const name of choices)add(name,'/app '+name);
+  if(more)add('次のページ','/apps '+(number+1),true);
+  list.hidden=false;
+  launcher.setAttribute('aria-expanded','true');
+  list.firstChild.focus({preventScroll:true});
+  list.scrollTop=0;
+}
+document.addEventListener('pointerdown',e=>{if(!dock.contains(e.target))closeList()});
+document.addEventListener('focusin',e=>{if(!dock.contains(e.target))closeList()});
+function enterApp(response){
+  const activeModel=response.headers.get('X-Shell-Model');
+  const goal=decodeURIComponent(response.headers.get('X-Goal')||'');
+  if(send.timer)clearTimeout(send.timer);
+  if(tickTimer)clearTimeout(tickTimer);
+  send.epoch=(send.epoch||0)+1;
+  paint.refresh='';
+  device.blur(); surface.inert=dock.inert=true;
+  player.hidden=false;send.playing=true;
+  openSession=()=>{
+    player.contentWindow.postMessage({type:'xos-open',token,model:activeModel,goal},location.origin);
+    player.focus();
+  };
+  const version=response.headers.get('X-App-Page');
+  const src=version?'./app?'+version:'./app';
+  if(player.getAttribute('src')===src) openSession();
+  else player.src=src;
+}
+function leaveApp(){
+  if(player.hidden)return;
+  openSession=null;
+  player.hidden=true;send.playing=false;surface.inert=dock.inert=false;
+  player.blur();
+  send('poll');
+}
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==player.contentWindow)return;
+  if(e.data==='xos-home')leaveApp();
+  if(e.data==='xos-ready')openSession?.();
+});
 function send(...event) {
-  if (paint.switching) return;
+  if (paint.switching || send.playing) return;
   const visible = generation;
   const epoch = send.epoch;
   const sequence = send.sequence = (send.sequence || 0) + 1;
@@ -117,7 +214,7 @@ function scheduleTick() {
   const frame = generation;
   tickTimer = setTimeout(() => {
     queue = queue.then(async () => {
-      if (frame !== generation || send.interrupted || paint.switching) return;
+      if (frame !== generation || send.interrupted || paint.switching || send.playing) return;
       if (pointer || document.hidden) return scheduleTick();
       await paint(["tick"]);
     }).catch(error => { document.title = String(error); console.error(error); });
@@ -125,7 +222,7 @@ function scheduleTick() {
 }
 async function paint(event) {
   if (event[0] === "draw" || event[0] === "poll") event = [event[0], desktop.matches];
-  const response = await fetch("/frame", {
+  const response = await fetch("./frame", {
     method:"POST", headers:{"Content-Type":"application/json"},
     body:JSON.stringify(token ? {token,event} : {token,event,revision,provider,search:searchOff ? "off" : undefined})
   });
@@ -155,7 +252,7 @@ async function paint(event) {
         token = "";
         pending = await paint(["draw"]);
       }
-      try { history.replaceState(null, "", "/?model=" + provider + (searchOff ? "&search=off" : "")); } catch {}
+      try { history.replaceState(null, "", location.pathname + "?model=" + provider + (searchOff ? "&search=off" : "")); } catch {}
       return pending;
     } catch (error) {
       ({provider, token, revision} = previous);
@@ -176,6 +273,14 @@ async function paint(event) {
     return paint(["confirm", revision, allowed]);
   }
   const pending = response.headers.get("X-Pending") === "1";
+  const mounted=response.headers.get("X-Application");
+  if(mounted){
+    dock.hidden=false;
+    document.body.classList.add("installed");
+    launcher.disabled=pending;
+    launcher.dataset.catalog=response.headers.get('X-App-Catalog')||'';
+    launcher.querySelector("span").textContent="▶  "+decodeURIComponent(mounted);
+  }
   const url = URL.createObjectURL(await response.blob());
   try {
     const frame = new Image();
@@ -193,6 +298,9 @@ async function paint(event) {
     document.body.style.backgroundColor = "rgb(" + rgb.slice(0,3).join(",") + ")";
     alignInput(response.headers.get("X-Input-Rect"));
   } finally { URL.revokeObjectURL(url); }
+  const menu=response.headers.get("X-App-List");
+  if(menu)showList(JSON.parse(menu));
+  if(response.headers.get("X-Launch")){closeList();enterApp(response);}
   return pending;
 }
 function wheel(dy, x) {
@@ -234,6 +342,12 @@ screenPort.onwheel = e => {
 };
 const keys = new Set([8,9,13,27,32,37,38,39,40,46,113,114,115,117,118,119,120]);
 document.onkeydown = e => {
+  if(send.playing){ if(e.key==='Escape')player.contentWindow.postMessage('xos-close',location.origin); return; }
+  if(!list.hidden){
+    if(e.key==='Escape'){closeList();launcher.focus();e.preventDefault();}
+    return;
+  }
+  if(e.target?.closest?.("#openPlayer") && ["Enter"," "].includes(e.key))return;
   if (composing || e.isComposing || e.altKey) return;
   // Some keyboard layouts expose the arrow name without a legacy keyCode.
   // Leave Process keys and active compositions to the system IME.

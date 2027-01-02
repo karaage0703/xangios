@@ -12,17 +12,19 @@ static int view(napi_env env, napi_value v, napi_typedarray_type want,
 }
 
 static napi_value execute(napi_env env, napi_callback_info info) {
-    napi_value args[5], result;
-    size_t argc = 5, bytes, words, descriptors = 0;
-    uint32_t fuel, count = 0;
+    napi_value args[6], result;
+    size_t argc = 6, bytes, words, descriptors = 0;
+    uint32_t fuel, count = 0, copies = 0;
     void *image, *ram, *params = NULL;
     struct xos_stage stages[32];
     if (napi_get_cb_info(env, info, &argc, args, NULL, NULL) != napi_ok ||
-        (argc != 3 && argc != 5) ||
+        (argc < 3 || argc > 6) ||
+        ((argc == 4 || argc == 6) &&
+         napi_get_value_uint32(env, args[argc - 1], &copies) != napi_ok) ||
         napi_get_value_uint32(env, args[2], &fuel) != napi_ok)
         goto invalid;
     /* Fetch JS values before borrowing any memory that a getter could detach. */
-    if (argc == 5) {
+    if (argc >= 5) {
         napi_value arrays[32];
         if (napi_get_array_length(env, args[3], &count) != napi_ok || !count || count > 32)
             goto invalid;
@@ -43,7 +45,9 @@ static napi_value execute(napi_env env, napi_callback_info info) {
     if (!view(env, args[0], napi_uint8_array, &image, &bytes) ||
         !view(env, args[1], napi_int32_array, &ram, &words))
         goto invalid;
-    int status = count
+    int status = (argc == 4 || argc == 6)
+        ? xos_app_work(image, bytes, ram, words, fuel, count ? stages : NULL, count, copies)
+        : count
         ? xos_chain_work(image, bytes, ram, words, fuel, stages, count)
         : xos_transfer_work(image, bytes, ram, words, fuel);
     if (napi_create_int32(env, status, &result) == napi_ok)

@@ -6,8 +6,18 @@
 
 リポジトリ直下で実行します。標準版は[演算と分岐](../docs/subleq-os.md#標準版の起動検査)を検査します。開発用シェルでは入力や自己編集を試せます。以前の作業管理は独立した実験に移しました。
 
-- [Quick Start](../docs/quick-start.md) の通常版と Docker 版は、横長の画面で右に電卓とゲームの一覧を表示します。[手動でビルド](#起動する)して同じ一覧を使う場合は、ビルドの行を `sh tools/host/shell/build.sh "$lab" --samples` に変更します。標準版と別の空ディレクトリを使います。
+- [通常版](../docs/quick-start.md)と [Docker 版](../docs/usage.md#docker-版でシェルを書き換える)は、横長の画面で右に電卓とゲームの一覧を表示します。[手動でビルド](#起動する)して同じ一覧を使う場合は、ビルドの行を `sh tools/host/shell/build.sh "$lab" --samples` に変更します。標準版と別の空ディレクトリを使います。
 - [サンプル一覧と操作方法](../samples/README.md) · [機種別の検査](#機種別の検査) · [共通の検査](#共通の検査)
+
+## 機種共通のアプリを検査する
+
+[アプリと素材を一つのファイルにまとめ](host/player/README.md)、`node --test tests/player.mjs` で縦横の表示、操作、保存、復元を検査できます。新しい機器に対応するときは、[移植手順](player/README.md)に従い、同じ入力に対するメモリと画面を比較します。
+
+[複数アプリの管理](host/player/README.md#複数のアプリを管理する)と大容量ファイルの検査には `sh tools/player/check.sh` を使います。PC のフォルダーと Tab5 の一覧、追加・更新・削除、展開後1 GiBの合成画像を検査します。Chromium をインストールした Playwright の `index.mjs` を環境変数 `XOS_PLAYWRIGHT` に指定すると、単体 HTML とシェルの画面操作も検査します。
+
+[USB で操作を渡す](host/player/README.md#usb-で操作を渡す)機能の検査には `node --test tests/player_agents.mjs tests/player_bridge.mjs` を使います。
+
+[共通検証エンジン](host/verify_app/check.py)で配布ファイルの処理を検査できます。[アプリ開発ガイド](../docs/app-development.md#検証条件を実装に対応付ける)を参照してください。エンジン単体のテストは `uv run tools/host/verify_app/test_check.py` で実行します。
 
 ## 開発用シェルの構成
 
@@ -75,7 +85,7 @@ block-beta
 - `node` が見つからない場合は Node.js 22 以上をインストールしてターミナルを開き直します。`start.mjs` が見つからない場合は ZIP を展開してからファイルのあるフォルダに移動します。
 - Linux ではブラウザーの起動に `xdg-open` を使います。手動で開く場合は `node start.mjs --no-open` を実行し、同じ PC のブラウザーに URL を貼り付けます。
 - Windows で Codex や Claude Code を使うときは同じ PowerShell で `codex login status` または `claude` を確認します。通常版では実行ファイルか npm の標準インストール先にある CLI を使います。Claude Code のファイル認証と muse.ai のログインにはユーザーフォルダと一時フォルダが同じドライブ上にある必要があります。
-- 通常版の[自己編集](../docs/quick-start.md#docker-なしでミニゲームを作る)は外観、定型の返信、ミニアプリ 1 本に限ります。変更はサーバーを停止するまでメモリに保持します。[テストと再生成の手順](host/shell/README.md#通常版の検査と再生成)も参照してください。
+- 通常版の[自己編集](../docs/usage.md#docker-なしでミニゲームを作る)は外観、定型の返信、ミニアプリ 1 本に限ります。変更はサーバーを停止するまでメモリに保持します。[テストと再生成の手順](host/shell/README.md#通常版の検査と再生成)も参照してください。
 
 ### Docker で自己編集を試す
 
@@ -95,7 +105,7 @@ Linux 開発機に Node.js とヘッダー、C コンパイラ、Docker、下記
 - **Codex（開発用の `server/main.mjs` を直接起動したときの既定）**　Codex CLI に ChatGPT でサインインします。回答の逐次表示には [Codex App Server](https://developers.openai.com/codex/app-server/) と CLI のファイル認証を使います。
 - **Muse（ローカル）**　開発機で [llama.cpp のサーバー](#llamacpp-で-muse-に質問する)を起動し、シェルの URL に `/?model=muse` を指定します。
 - **Claude Code**　[Claude Code CLI](https://code.claude.com/docs/en/cli-reference) でログインし、`~/.claude/.credentials.json` を使える状態にするか、起動前に `ANTHROPIC_API_KEY` を設定します。画面の表示は「Claude」、URL は `/?model=claude` です。シェルはツールを無効にし、毎回空の作業ディレクトリで実行します。
-- **muse.ai（クラウド）**　[サードパーティーの muse-cli](https://github.com/nikships/muse-cli) を `uv tool install muse-cli` で導入します。[初期設定](../docs/quick-start.md#muse-の無料枠で試す)ではブラウザーのログイン情報を使います。信頼できる場合だけ本人が設定してください。`node start.mjs muse.ai --check` は接続先にログインを確認し、チャットの作成や質問の送信はしません。`muse-cli status` の出力にはアカウント情報が含まれるので、共有しないでください。
+- **muse.ai（クラウド）**　[サードパーティーの muse-cli](https://github.com/nikships/muse-cli) を `uv tool install muse-cli` で導入します。[初期設定](../docs/usage.md#muse-の無料枠で試す)ではブラウザーのログイン情報を使います。信頼できる場合だけ本人が設定してください。`node start.mjs muse.ai --check` は接続先にログインを確認し、チャットの作成や質問の送信はしません。`muse-cli status` の出力にはアカウント情報が含まれるので、共有しないでください。
 
 以前の手順で muse-cli のバージョンを固定した場合、`uv tool upgrade muse-cli` では[指定した版が維持されます](https://docs.astral.sh/uv/concepts/tools/#upgrading-tools)。固定を外して更新するには `uv tool install --upgrade muse-cli` を実行します。
 
@@ -139,7 +149,7 @@ XOS_DEVICE="$lab/device" XOS_ROM="$lab/rom" \
 
 ### Tab5 で開発用シェルを試す
 
-USB でつないで使う開発用の構成です。Tab5 では [横画面の配置とタッチやキーの判定](tab5/landscape.xang)を RV32I 上で実行します。シェル本体、辞書、Muse、編集後の起動検査は開発 PC が担当します。Mac などの USB 接続機は[中継プログラム](host/tab5_shell.py)でキー操作と画面を渡します。Tab5 版の接続先はローカルの Muse に固定しています。AI変換中の下書きも開発 PC の Muse に届きます。
+USB でつないで使う開発用の構成です。Tab5 では [横画面の配置とタッチやキーの判定](tab5/landscape.xang)を RV32I 上で実行します。シェル本体、辞書、Muse、編集後の起動検査は開発 PC が担当します。Mac などの USB 接続機は[中継プログラム](host/tab5_shell.py)でキー操作と画面を渡します。この例ではローカルの Muse で始めます。AI変換中の下書きも選択中のモデルに届きます。`/app` でアプリに切り替えるには[シェルとアプリを組み合わせた構成](tab5/player/README.md#usb-で操作を渡す)を使います。
 
 上の手順で新しい `$lab` にシェルをビルドします。サーバー起動行に `--host 127.0.0.1 --port 19070` を加え、Muse を用意します。ESP-IDF 5.4.4 を有効にした別の端末で `lab` に同じ絶対パスを設定し、リポジトリ直下で実行します。
 
@@ -153,7 +163,7 @@ node tools/tab5/build-layout.mjs "$lab" "$lab/layout.xsqt"
 )
 uv run --with unicorn==2.1.4 --with pyelftools==0.33 python -B -m tools.tab5_elf \
   --boot "$lab/build-shell/xos_tab5.elf"
-uv run --with pillow python -B -m unittest tests/test_tab5_shell.py
+uv run --with pillow --with pyserial==3.5 python -B -m unittest tests/test_tab5_shell.py
 ```
 
 [書き込み前の確認](../adapters/boards/tab5/README.md#実行と復元)を済ませ、このビルドの構成に合わせて書き込みます。USB 接続機で `PORT` に確認済みのシリアルポートを指定し、モニターを閉じてから次を実行します。開発 PC が別なら、先に SSH の `-L 127.0.0.1:19070:127.0.0.1:19070` で開発 PC のポートを転送します。
@@ -211,12 +221,16 @@ node --test tests/native_device.mjs tests/native_muse.mjs tests/native_ai_parity
 node tests/native_editor.mjs "$lab/tree"
 node tests/native_dos_colors.mjs "$lab/tree"
 node tests/native_app_parts.mjs "$lab/tree"
+node tests/app_budget.mjs "$lab/tree"
+XOS_PORTABLE=1 node tests/app_budget.mjs "$lab/tree"
 node tests/native_font.mjs "$lab/tree" "$lab/rom"
 node tests/native_shell.mjs "$lab/tree" "$lab/rom" "$image"
 node tests/native_live.mjs "$lab/tree" "$lab/rom" "$image"
 ```
 
 サンプル版を検査するときは、最後の 2 コマンドの末尾にそれぞれ `--samples` を加えます。
+
+通常版のパッケージを検査するには `node --test tests/app_bundle.mjs tests/app_program.mjs` と `node tests/app_scale.mjs` を実行します。後者に `--large` を付けると、1024 本のソースと 1 GiB の初期データで部品の切り替え、部分編集、復元、全件の組み立てを検査します。一時領域に 2 GiB 以上の空きとビルド用の余裕を確保してください。
 
 </details>
 
@@ -325,7 +339,7 @@ diff -qr "$work/gen/second" "$work/bin/images"
 [`apps/`](../apps/) と [`samples/apps/`](../samples/apps/) に置くのは、機種をまたいで使える SUBLEQ バイナリです。作り方はプログラムによって違います。
 
 - [xang の処理系](../apps/xang/)は [`.xang` のソース](xang/src/)から組み立てます。[開発用シェル](host/shell/os/)の入力や描画も xang で書いています。
-- 三目並べなどのゲームは [arcade.py](arcade.py) が命令列を作ります。電卓本体の [calc.bin](../samples/apps/calc.bin) は Muse が生成した候補から [Z3 で検査](prove_calc.py)して選びました。入力と表示は [calc_ui.py](calc_ui.py) が作ります。
+- 三目並べなどのゲームは [arcade.py](arcade.py) が命令列を作ります。電卓本体の [calc.bin](../samples/apps/calc.bin) は Muse が生成した候補から [Z3 で検査](prove_calc.py)して選びました。入力と表示は [calc_ui.py](../samples/tools/calc_ui.py) が作ります。
 
 ## ローカルの送受信
 
@@ -342,65 +356,23 @@ Arm64 では参照用の C ファイルを `adapters/arch/arm64/run.S` に替え
 
 ## バイナリだけで組む版
 
-[機種別の実行器とドライバ](../adapters/README.md#バイナリだけで組む版)を使って、三目並べのサンプルを動かします。次のコマンドは未作成のディレクトリに 2 ファイルを出力します。組み立てに必要なのは Python 標準ライブラリとリポジトリのバイナリだけです。テストでは Unicorn と QEMU の UEFI も使います。
+[機種別の実行器とドライバ](../adapters/README.md#バイナリだけで組む版)を使って、UNO Q で三目並べを動かします。次のコマンドは新しいディレクトリに `BOOTAA64.EFI` を出力します。組み立てに必要なのは Python 標準ライブラリとリポジトリのバイナリだけです。テストでは Unicorn と QEMU の UEFI も使います。
 
 ```sh
 uv run python -B -m tools.raw images
 uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_raw*.py' -v
 ```
 
-- `images/tab5-ram.bin` は Tab5 の ESP32-P4 に RAM ロードするための試作です。**フラッシュには書き込まないでください。** USB Serial/JTAG から入力と出力を行います。液晶やタッチを使う [Pocket Arcade](../adapters/boards/tab5/README.md#pocket-arcade) は別のビルドです。
 - `images/BOOTAA64.EFI` は UNO Q 向けの Arm64 UEFI アプリです。テストは一時ディレクトリの仮想ディスクから起動します。開発機の Debian や起動設定は変更しません。
 
-初期表示は `.........1` です。左上から右下へ 1〜9 を割り当て、数字を 1 つ入力するたびに盤面を左上から 9 文字で返します。末尾は次の手番 1（X）または 2（O）、勝者 X または O、引き分けは = です。例えば 1 → 4 → 2 → 5 → 3 で `XXXOO....X` です。0 でリセットし、# で終了します。UNO Q はファームウェアに戻り、Tab5 はリセットを待ちます。
-
-## Tab5 の液晶版
-
-基板 v3 用の [Pocket Arcade](../adapters/boards/tab5/README.md#液晶とタッチのバイナリ版) を作ります。このサンプルの組み立てには [panel.py](panel.py)、[登録一覧](panel_apps.py)、Python 標準ライブラリと保存済みのバイナリだけを使います。出力先には新しいファイル名を指定します。
-
-```sh
-uv run python -B -m tools.panel panel.bin
-uv run python -B -m tools.panel --ram panel-ram.bin
-uv run python -B -m tools.panel_probe panel-test-ram.bin
-uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_panel*.py' -v
-```
-
-電卓の再検査は次の 2 行で行います。学習と生成は開発時にだけ行うため、再検査にモデルや学習用 GPU は不要です。
-
-```sh
-uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_calc*.py' -v
-uv run --with z3-solver==4.15.4.0 python -B -m tools.prove_calc
-```
-
-- `panel.bin` は既存のブートローダーが読み込むアプリのみです。フラッシュ全体のイメージではありません。対象機、パーティション配置、退避した内容を確認してからアプリ領域だけを更新します。起動検査用の `--trace` は USB に転送回数や座標を出します。通常版に診断出力は含めません。
-- `panel-ram.bin` と `panel-test-ram.bin` は ROM の RAM ロード専用です。**フラッシュには書き込まないでください。**
-- 起動経路による違いを調べる場合だけ、`uv run python -B -m tools.panel_probe --flash panel-test-flash.bin` で 3 セグメントの診断版を作ります。[自動入力](panel_probe.py)は CALC から始まり、最後に HOME へ戻ります。指で操作するには通常版に戻します。[旧版の実機記録](../samples/tests/fixtures/tab5/README.md)と画面の照合は検査コマンドに含まれます。
-
-### 表示順を指定する
-
-`uv run python -B -m tools.panel sorted.bin --menu rise lights lines calc` で、RISE を先頭にしたイメージを作ります。[登録一覧](panel_apps.py)の全 ID を 1 回ずつ指定します。標準版で省略すると保存済みの画面と入力処理を使います。指定するとメニュー画像とタッチ判定を再生成します。既定の順を指定すると通常版と同じバイト列になります。
-
-ID は `samples/apps/<ID>.bin` の入口に対応し、登録順が処理の番号、表示順は画面上の位置を決めます。形式は XSQT 第 1 版（可変長、24 セル）で、必要な入出力はタッチと液晶です。重複、未対応の版・入出力、登録にない入口や不正な命令は組み立て時に拒否します。起動時はキー 0 で初期化し、入力ごとに操作と再描画を行い、HOME でメニューに戻ります。アプリの作業領域は次の起動で再利用し、終了時に破棄します。アプリごとの状態保存や任意の外部プログラムの読み込みは扱いません。
-
-### ゲーム 3 本に CALC を加える
-
-開発 PC で同じソースから次の 2 版を作ります。RAM ロード専用です。**フラッシュには書き込まないでください。**
-
-```sh
-uv run python -B -m tools.panel --ram three-ram.bin --games-only --menu rise lights lines
-uv run python -B -m tools.panel --ram four-ram.bin --menu rise lights lines calc
-```
-
-`--games-only` では 4 枠目の登録行をゼロにし、CALC の命令列を省いて背景だけを描きます。この 3 本版（`--trace` なし）は CALC の命令ファイルを読みません。4 本目を加えるには、この指定を外し、表示順にも `calc` を加えてください。[CALC の 3 本](../samples/apps/)を組み込み、操作・入力・表示の入口を登録します。メニューのタッチ判定（SUBLEQ）と画像を再生成します。Tab5 の機械語、ドライバ、周辺機器用データは同一です。枠の拡張や実行中の追加は扱いません。
-
-上の `test_panel*.py` で[イメージの差分](../samples/tests/test_panel_apps.py)と[RV32I の実行](../samples/tests/test_panel.py)を検査します。RAM 版は順に 84,352、103,488 バイトです。3 本版の空き枠を押しても起動せず、4 本版では CALC で `12 + 7 =` などを操作し、HOME から LIGHTS に移って 1 手進めました。各入力後に状態と画面を参照実行と照合し、登録表、配置表、全命令列の保持を確認しました。通常のフラッシュ用ファイルは 103,536 バイトです。今回の比較は開発 PC 上で行い、実機の指操作と表示は未確認です。
+初期表示は `.........1` です。左上から右下へ 1〜9 を割り当て、数字を 1 つ入力するたびに盤面を左上から 9 文字で返します。末尾は次の手番 1（X）または 2（O）、勝者 X または O、引き分けは = です。例えば 1 → 4 → 2 → 5 → 3 で `XXXOO....X` です。0 でリセットし、# で終了します。終了すると UEFI に戻ります。
 
 ## 機種別の検査
 
 - [DGX Spark](../adapters/boards/spark/README.md#起動と検査) は `uv run python -B -m unittest tests.test_inference_image -v` で検査します。KVM を利用できる Arm64 環境では、仮想 CPU を 1 個と 4 個に設定して標準の起動検査と模擬推論を実行します。モデルの重みは不要です。
 - [Arm64 の仮想機](qemu/README.md)は `sh tools/build-virt.sh xos.elf` でビルドします。[起動試験](../tests/test_virt.py)では成功時の無出力と破損時の `!` を確かめます。
 - [UNO Q](../adapters/boards/uno-q/README.md) は `sh tools/build-efi.sh xos.efi` でビルドします。[UEFI 試験](../tests/test_efi.py)は終了状態を確かめます。
-- [Tab5](../adapters/boards/tab5/README.md#開発-pc-で通常版をビルドする) は ESP-IDF で標準版を作れます。タッチで遊べるゲーム 3 本は `-D XOS_ARCADE=ON` を指定した場合だけ組み込みます。
+- [Tab5](../docs/hardware.md#tab5-のファームウェア) は ESP-IDF と FreeRTOS を使います。[共通プレイヤー](tab5/player/README.md)で XAZ4 を開くか、[基板の試験](../adapters/boards/tab5/README.md#開発-pc-で通常版をビルドする)で起動や入出力を確認します。
 
 ## DGX Spark で SUBLEQ 推論を実行する
 
@@ -490,7 +462,7 @@ sh samples/check.sh
 
 1. [実行器の検証](../formal/executor/README.md)は Lean の証明と両 CPU の機械語を検査し、改変したコピーの誤りも検出します。
 2. [標準版の検査](check.sh)はプログラムの境界条件、両 CPU の実行結果、QEMU、xang、推論などを調べます。ここまでの検査は `samples/` がなくても実行できます。
-3. [サンプルの検査](../samples/check.sh)は三目並べ、液晶の入出力、電卓の計算などを確認し、Z3 で電卓の入力・計算・表示を検証します。
+3. [サンプルの検査](../samples/check.sh)は三目並べ、シェルのメニュー操作、電卓の計算などを確認し、Z3 で電卓の入力・計算・表示を検証します。
 
 開発リポジトリの GitHub Actions は手動実行のみです。公開用リポジトリでは main 向け PR と main への push でも実行します。対象リポジトリのチェックアウトで、検査するリモートブランチ名を `branch` に設定します。最初の 2 項目は `gh workflow run core.yml --ref "$branch"`、3 番目は `gh workflow run apps.yml --ref "$branch"` で実行します。
 

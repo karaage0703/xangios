@@ -44,10 +44,11 @@ for (const name of omit) delete programs[name];
 fs.writeFileSync(join(tree, 'os/programs.json'), JSON.stringify(programs), { flag: 'wx' });
 collect(base + '/os', '.xang', 'os');
 copy(base + '/runtime/io.mjs');
+copy(base + '/runtime/app-limits.mjs');
 copy(base + '/runtime/edits.mjs');
 collect(base + '/server', '.mjs');
-const editor = portable ? ['author', 'editor_wire'] : ['xang'];
-for (const name of ['app', 'display', 'guest', 'prediction', 'source', 'terminal', ...editor])
+const editor = portable ? ['author', 'editor_wire', 'app-agent', 'program'] : ['xang'];
+for (const name of ['app', 'app-layout', 'display', 'guest', 'prediction', 'source', 'terminal', ...editor])
   copy(base + '/guest/' + name + '.mjs');
 copy(base + '/guest/codex.json');
 if (portable) {
@@ -70,7 +71,7 @@ if (samples) {
   // The sample disk replaces the standard terminal's frame, operation and reply.
   for (const file of fs.readdirSync(join(source, base, 'samples')))
     if (file.endsWith('.xang')) copy(join(base, 'samples', file), join('os', file), true);
-  copy('adapters/boards/tab5/panel_art.bin');
+  copy('samples/assets/panel_art.bin', 'assets/panel_art.bin');
   collect('samples/apps', '.bin', 'apps');
   await import('./samples.mjs');
 }

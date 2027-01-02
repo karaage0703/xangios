@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { appLimits, transferLimit } from './app-limits.mjs';
 export const root = fileURLToPath(new URL('../../../../', import.meta.url)).replace(/\/$/, '');
 export const rom = process.env.XOS_ROM || '/rom';
 const device = process.env.XOS_DEVICE || '/device';
@@ -117,7 +118,7 @@ export const appSlots = programNames.filter(id => manifest[id].app).map(id => {
   const name = 'os/' + id + '.xang';
   const source = read(name);
   const title = /^# +([A-Za-z0-9][A-Za-z0-9 _-]{0,19})\r?\n/.exec(source.toString('ascii'))?.[1];
-  return Object.freeze({ id, name, title, index: manifest[id].app,
+  return Object.freeze({ id, name, title, source: source.toString('ascii'), index: manifest[id].app,
     installed: !!manifest[id].source && hash(source) !== manifest[id].source });
 });
 
@@ -132,22 +133,59 @@ function bindings(stages, words) {
   return [images, windows];
 }
 
-// Restrict every device call to private app memory. Each transfer can also
-// invoke one bounded leaf. Charge the most expensive leaf even on a loop.
-export function appPort(source, slot) {
-  const image = slot ? load(slot.id) : assembleTable(Buffer.from(source));
-  const codeSize = table => table.readUInt32LE(table.readUInt32LE(12));
-  let fuel = Math.min(20000, Math.floor(5000000 / codeSize(image)));
-  const step = portable ? portable.createPort() : execute;
-  const stages = !portable && manifest[slot?.id ?? 'app'].stages;
-  const args = stages ? bindings(stages, 2048) : [];
-  if (stages) {
-    const cost = Math.max(...stages.map(([, , , budget], i) => budget * codeSize(args[0][i])));
-    fuel = Math.min(fuel, Math.floor(50000000 / (cost + codeSize(image))));
+// Restrict every device call to private app memory.
+export const defaultAppWords = appLimits.defaultWords;
+export function appPort(source, slot, words = defaultAppWords) {
+  if (!Number.isInteger(words) || words < defaultAppWords || words > appLimits.maxWords)
+    throw stopped(true, '@memory 範囲外 ' + defaultAppWords + '〜' + appLimits.maxWords + 'セル');
+  try {
+    return prepareApp(slot ? load(slot.id) : assembleTable(Buffer.from(source)), slot, words);
+  } catch (error) {
+    const line = /^xang line (\d+), SUBLEQ status -?\d+$/.exec(error.message);
+    throw stopped(true, '命令表の準備失敗' + (line ? '・行' + line[1] : ''));
   }
-  return ram => {
-    if (ram.length !== 2048 || step(image, ram, fuel, ...args))
-      throw Error('アプリの実行を停止しました。');
+}
+
+function stopped(boot, reason) {
+  return Error('アプリの実行を停止（' + (boot ? '起動' : '通常') + '・' + reason + '）');
+}
+
+// The portable shell assembles individual modules from its private snapshot.
+export function modulePort(image, words) {
+  if (!portable || !Number.isInteger(words) || words < defaultAppWords || words > appLimits.maxWords)
+    throw stopped(true, '部品のメモリ不正');
+  return prepareApp(image, null, words);
+}
+
+function prepareApp(image, slot, words) {
+  const codeSize = table => table.readUInt32LE(table.readUInt32LE(12));
+  const size = codeSize(image);
+  const copyLimit = appLimits.copyWords;
+  const stages = manifest[slot?.id ?? 'app']?.stages;
+  const args = stages ? bindings(stages, words) : [];
+  const step = portable ? portable.bindApp(image, words, ...args)
+    : (ram, fuel, copies) => execute(image, ram, fuel, ...args, copies);
+  const leaf = stages ? Math.max(...stages.map(([, , , budget], i) => budget * codeSize(args[0][i]))) : 0;
+  const normal = transferLimit(size, leaf, false), startup = transferLimit(size, leaf, true);
+  return (ram, usage) => {
+    const boot = usage ? usage.boot : ram?.[24] === 0;
+    const fuel = usage ? Math.min(usage.transfers, Math.floor(usage.instructions / size))
+      : boot ? startup : normal;
+    if (!fuel) throw stopped(boot, '残り予算不足・転送上限0回');
+    if (!(ram instanceof Int32Array) || ram.length !== words) throw stopped(boot, 'メモリ不正');
+    let status;
+    try {
+      const before = usage?.transfers;
+      status = step(ram, fuel, usage ? usage.copies : copyLimit, usage);
+      if (usage && !status) usage.instructions -= (before - usage.transfers) * size;
+    } catch {
+      throw stopped(boot, '実行器エラー');
+    }
+    if (!status) return;
+    const reason = status < 0 ? '部品転送上限' + stages[-status - 1][3] + '回' :
+      [null, 'メモリ不正', '命令表不正', '制御エラー', '拒否', '範囲外',
+       '部品エラー', '転送上限' + fuel + '回', 'コピー語数上限' + copyLimit + '語'][status];
+    throw stopped(boot, reason);
   };
 }
 

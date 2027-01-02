@@ -42,7 +42,7 @@
 
 | 観点 | Zero-App OS | xangiOS |
 |---|---|---|
-| 起動時にあるもの | カーネルとモデルを読み込み、ディスクなしで動きます。[組み込みデモ](https://github.com/alesha-pro/llm.asm/blob/eed379cc35ad46d69c94c9727f74a89e7938916f/06-zero-app-os/src/zapp_ai.asm#L4600-L4616)もあります | 標準版は個人用アプリなしで起動します。Tab5 の液晶版は[サンプル](../samples/README.md)として電卓とゲームを搭載しています |
+| 起動時にあるもの | カーネルとモデルを読み込み、ディスクなしで動きます。[組み込みデモ](https://github.com/alesha-pro/llm.asm/blob/eed379cc35ad46d69c94c9727f74a89e7938916f/06-zero-app-os/src/zapp_ai.asm#L4600-L4616)もあります | 標準版は個人用アプリなしで起動します。[サンプル](../samples/README.md)では PC で電卓とゲーム、Tab5 でゲームを試せます |
 | AI が動く場所 | 端末内の x86-64 CPU で推論します。Linux や GPU を使わずに生成・修正します | DGX Spark の仮想マシンで [xangiOS 上の推論](design.md#xangios-上で-ai-を動かす)を確認しました。[単独起動](subleq-os.md#単独起動の合格条件)では、Linux を介さずに機器内で推論することを目指します |
 | 依頼から実行まで | 160 × 120 の画面を 1 フレーム処理するアセンブリを生成し、内蔵アセンブラで機械語に変えて隔離実行します | Arm64 と RV32I で同じ SUBLEQ バイナリを実行できます。開発機では既存の部品をつなぐ方法と、[新しい命令列を生成して検査する](experiments.md#検証結果を学習に使う)方法を試しました |
 | 間違いの見つけ方 | 実行時の例外や位置をモデルに返し、該当行を直します | 仕様と実行結果を照合し、[実行器](../formal/executor/README.md)を Lean と Z3 で検証します |

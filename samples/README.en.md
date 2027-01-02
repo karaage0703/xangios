@@ -24,8 +24,8 @@ Use `/reset` to restart and `/home` to return home. Saved revisions retain their
 
 ## Boards and tests
 
-The [Tab5 panel](../tools/README.en.md#tab5-panel-image) has four apps by default. Use `--games-only` to omit the calculator. The [ESP-IDF build](../tools/README.en.md#board-builds) includes three games with `-D XOS_ARCADE=ON`. The [standalone tic-tac-toe sample](../tools/README.en.md#binary-images) runs on Tab5 and UNO Q.
+The [Tab5 build](../tools/README.en.md#board-builds) uses ESP-IDF and FreeRTOS. Set `-D XOS_ARCADE=ON` to include three games. The [standalone tic-tac-toe image](../tools/README.en.md#binary-images) targets UEFI on UNO Q.
 
-The shell builder copies [sample binaries](apps/) to the editable disk under `apps/`. Muse generated [calc.bin](apps/calc.bin), which passed [verification with Z3](../tools/prove_calc.py). [calc_ui.py](../tools/calc_ui.py) builds the input and display programs. [arcade.py](../tools/arcade.py) builds the games.
+The shell builder copies [sample binaries](apps/) to `apps/` and [menu artwork](assets/panel_art.bin) to `assets/` on the editable disk. Muse generated [calc.bin](apps/calc.bin), which passed [verification with Z3](../tools/prove_calc.py). [calc_ui.py](tools/calc_ui.py) builds the input and display programs. [arcade.py](../tools/arcade.py) builds the games.
 
 With the [test dependencies](../tools/README.en.md#reproduce-the-checks) installed, run `sh samples/check.sh` from the repository root. No flashing or model inference is required.

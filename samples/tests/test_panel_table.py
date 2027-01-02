@@ -1,14 +1,30 @@
+import json
 import unittest
+from pathlib import Path
 from struct import iter_unpack, pack, unpack_from
 
-from tools import panel
+from tools import panel_apps
 from tools import program_table as table
 from tools.host import reference
 
 
 class SampleTable(unittest.TestCase):
     def test_panel(self):
-        slots = [(panel.ROOT / f"{name}.bin").read_bytes() for name in panel.SLOTS]
+        root = Path(__file__).resolve().parents[2]
+        manifest = root / "tools/host/shell/samples/programs.json"
+        names = json.loads(manifest.read_text())["t_dispatch"]["slots"]
+        self.assertEqual(
+            names,
+            [f"apps/{name}.bin" for name in panel_apps.ORDER[:3]]
+            + [
+                "apps/panel_input.bin",
+                "apps/panel_view.bin",
+                "apps/calc.bin",
+                "apps/calc_input.bin",
+                "apps/calc_view.bin",
+            ],
+        )
+        slots = [(root / "samples" / name).read_bytes() for name in names]
         bodies = [table.body(slot) for slot in slots]
         image = table.build(bodies)
         # The program set grows as the menu gains apps. Check the layout
@@ -18,7 +34,7 @@ class SampleTable(unittest.TestCase):
         self.assertLess(size, sum(map(len, slots)))
         self.assertEqual(image[:12], pack("<4sII", b"XSQT", 1, len(slots)))
         for index, slot in enumerate(slots):
-            with self.subTest(name=panel.SLOTS[index]):
+            with self.subTest(name=names[index]):
                 (n,) = unpack_from("<I", slot)
                 code = list(iter_unpack("<HHH", slot[4 : 4 + 6 * n]))
                 start, size = table.lookup(image, index)

@@ -1,17 +1,15 @@
-"""Build the two LINES sample boot images using only the checked-in machine code and SUBLEQ slots."""
+"""Build the UNO Q LINES sample boot image using only the checked-in machine code and SUBLEQ slots."""
 
 from pathlib import Path
+
+from tools.raw_efi import image
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "adapters/boards"
 
 
 def build(board):
-    if board == "uno-q":
-        from tools.raw_efi import image
-    elif board == "tab5":
-        from tools.raw_tab5 import image
-    else:
+    if board != "uno-q":
         raise ValueError(board)
     target = BOARDS / board
     slots = []
@@ -34,7 +32,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new output directory")
     out = parser.parse_args().directory
-    images = {"tab5-ram.bin": build("tab5"), "BOOTAA64.EFI": build("uno-q")}
+    data = build("uno-q")
     out.mkdir()
-    for name, data in images.items():
-        (out / name).write_bytes(data)
+    (out / "BOOTAA64.EFI").write_bytes(data)

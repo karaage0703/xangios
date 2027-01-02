@@ -1,9 +1,9 @@
-"""Emit the common In Line display/keypad and the two SUBLEQ port drivers."""
+"""Emit the In Line display/keypad and the UNO Q SUBLEQ port driver."""
 
 from tools.arcade import BOARD, COUNT, KEY, NEG, ONE, RESULT, TEMP, TURN, ZERO, Program
 
 OP, RX, TX, CURSOR = range(18, 22)
-GAME, VIEW, PORT, READ, WRITE, STOP, STATUS, FLUSH = range(8)
+GAME, VIEW, PORT, READ, WRITE, STOP = range(6)
 
 
 def number(p, cell, value):
@@ -79,57 +79,29 @@ def view():
 
 
 def driver(board):
+    if board != "uno-q":
+        raise ValueError(board)
     p = Program()
     # TX=0 requests a key. Otherwise hold the byte until it is accepted.
-    p.select(OP, "after", FLUSH)
+    # Keep all eight operation codes in the checked-in UNO Q port layout.
+    p.select(OP, "after", 7)
     p.label("after1")
     p.label("invalid")
     dispatch(p, STOP)
     p.label("after2")
-    if board == "uno-q":
-        p.sub(ZERO, TX, "receive")
-        dispatch(p, WRITE)
-        p.label("after3")
-        p.copy(RX, COUNT)
-        p.sub(NEG, COUNT, "receive")  # -1 = EFI_NOT_READY
-        dispatch(p, VIEW)
-        p.label("receive")
-        dispatch(p, READ)
-        p.label("after4")
-        p.label("after5")
-        p.label("after6")
-        p.label("after7")
-        dispatch(p, VIEW)  # firmware failures leave the executor
-    elif board == "tab5":
-        dispatch(p, STATUS)
-        p.label("after7")
-        p.set(RX, 1)  # same completion signal as OutputString
-        p.label("after3")
-        dispatch(p, VIEW)
-        p.label("after4")
-        dispatch(p, FLUSH)
-        p.label("after5")
-        dispatch(p, STOP)
-        p.label("after6")
-        # USB Serial/JTAG EP1_CONF bits 2,1,0 = RX available, TX free, WR_DONE.
-        # Test readiness before touching either FIFO. Never advance on a stall.
-        p.copy(RX, COUNT)
-        p.sub(ZERO, TX, "input")
-        p.sub(ONE, COUNT, "wait")
-        p.sub(ONE, COUNT, "output")
-        p.sub(ONE, COUNT, "output")
-        p.sub(ONE, COUNT, "wait")
-        p.sub(ONE, COUNT, "wait")
-        p.label("output")
-        dispatch(p, WRITE)
-        p.label("input")
-        p.set(TEMP, 3)
-        p.sub(TEMP, COUNT, "wait")
-        dispatch(p, READ)
-        p.label("wait")
-        dispatch(p, STATUS)
-    else:
-        raise ValueError(board)
+    p.sub(ZERO, TX, "receive")
+    dispatch(p, WRITE)
+    p.label("after3")
+    p.copy(RX, COUNT)
+    p.sub(NEG, COUNT, "receive")  # -1 = EFI_NOT_READY
+    dispatch(p, VIEW)
+    p.label("receive")
+    dispatch(p, READ)
+    p.label("after4")
+    p.label("after5")
+    p.label("after6")
+    p.label("after7")
+    dispatch(p, VIEW)  # firmware failures leave the executor
     p.label("end")
     p.set(TEMP, 0)
     p.set(COUNT, 0)

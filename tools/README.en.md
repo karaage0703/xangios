@@ -6,7 +6,17 @@ These steps are for debugging the prototype. If you use Linux on a development P
 
 The standard boot check tests SUBLEQ arithmetic and branches. The development shell supports input and self-editing. Task management is now a separate research experiment.
 
-Both [Quick Start](../docs/quick-start.en.md) editions show the [calculator and games](../samples/README.en.md) on the right in a wide window. For the same launcher in a manual build, change the build command below to `sh tools/host/shell/build.sh "$lab" --samples`. Use a fresh output directory for each build.
+The [portable](../docs/quick-start.en.md) and [Docker](../docs/usage.en.md#edit-the-shell-with-docker) editions both show the [calculator and games](../samples/README.en.md) on the right in a wide window. For the same launcher in a manual build, change the build command below to `sh tools/host/shell/build.sh "$lab" --samples`. Use a fresh output directory for each build.
+
+## Check platform-independent apps
+
+[Build a single image](host/player/README.en.md) and run `node --test tests/player.mjs` to check both orientations, input, saves and restores. Follow the [porting guide](player/README.en.md) to compare frames and memory on a new target.
+
+Run `sh tools/player/check.sh` for [app management](host/player/README.en.md#manage-multiple-apps), the Tab5 file picker backend and a synthetic 1 GiB archive. To exercise both the standalone player and the shell in Chromium, set `XOS_PLAYWRIGHT` to the path of Playwright’s `index.mjs` with its browser installed.
+
+Run `node --test tests/player_agents.mjs tests/player_bridge.mjs` to test [USB control](host/player/README.en.md#hand-over-control-over-usb).
+
+Use the [shared verifier](host/verify_app/check.py) to check operations in a packaged app. See the [app development guide](../docs/app-development.en.md#map-properties-to-an-implementation). Run `uv run tools/host/verify_app/test_check.py` to test the verifier itself.
 
 ## Development shell architecture
 
@@ -74,7 +84,7 @@ The [Quick Start](../docs/quick-start.en.md) runs [`node start.mjs`](../start.mj
 - If `node` is missing, install Node.js 22 or later and reopen the terminal. If `start.mjs` is missing, extract the ZIP and enter the folder containing the file.
 - On Linux, the launcher uses `xdg-open`. To open the browser yourself, run `node start.mjs --no-open` and paste the printed URL into a browser on the same computer.
 - For Codex or Claude Code on Windows, check `codex login status` or `claude` in the same PowerShell window. Use a native executable or the standard npm installation. File-based Claude Code login and muse.ai login require the user profile and temporary folder to be on the same drive.
-- The portable [editor](../docs/quick-start.en.md#build-a-mini-game-without-docker) can change appearance, fixed replies and one mini app. Revisions stay in memory until the server stops. Test with `node --test tests/portable_shell.mjs tests/native_cli_platform.mjs`. Maintainers can rebuild the bundled files on Linux with [build.sh](host/shell/portable/build.sh).
+- The portable [editor](../docs/usage.en.md#build-a-mini-game-without-docker) can change appearance, fixed replies and one mini app. Revisions stay in memory until the server stops. Test with `node --test tests/portable_shell.mjs tests/native_cli_platform.mjs`. Maintainers can rebuild the bundled files on Linux with [build.sh](host/shell/portable/build.sh).
 
 ### Edit the shell with Docker
 
@@ -94,7 +104,7 @@ On a Linux development machine, install Node.js with headers, a C compiler and D
 - **Codex (default when running the development server `server/main.mjs` directly)** — Sign in to the Codex CLI with ChatGPT. Streaming uses the [Codex App Server](https://developers.openai.com/codex/app-server/) and file-based CLI authentication.
 - **Muse (local)** — Start the [llama.cpp server](#ask-muse-with-llamacpp) on the development PC and open the shell at `/?model=muse`.
 - **Claude Code** — Sign in to the [Claude Code CLI](https://code.claude.com/docs/en/cli-reference) using file credentials at `~/.claude/.credentials.json`, or set `ANTHROPIC_API_KEY` before launch. Open `/?model=claude`. The shell shows “Claude” and runs each turn with tools disabled in an empty directory.
-- **muse.ai (cloud)** — Install the [third-party muse-cli](https://github.com/nikships/muse-cli) with `uv tool install muse-cli`. [Initial setup](../docs/quick-start.en.md#try-muse-on-the-free-plan) uses your browser login data. Set it up yourself only if you trust the CLI. `node start.mjs muse.ai --check` verifies the connection without creating a chat or sending a prompt. Keep the output of `muse-cli status` private because it includes account information.
+- **muse.ai (cloud)** — Install the [third-party muse-cli](https://github.com/nikships/muse-cli) with `uv tool install muse-cli`. [Initial setup](../docs/usage.en.md#try-muse-on-the-free-plan) uses your browser login data. Set it up yourself only if you trust the CLI. `node start.mjs muse.ai --check` verifies the connection without creating a chat or sending a prompt. Keep the output of `muse-cli status` private because it includes account information.
 
 If you pinned muse-cli in an earlier installation, `uv tool upgrade muse-cli` [keeps the version constraint](https://docs.astral.sh/uv/concepts/tools/#upgrading-tools). Run `uv tool install --upgrade muse-cli` to remove the pin and upgrade.
 
@@ -138,7 +148,7 @@ Tap the model name or press `F4` to cycle through Codex, Muse, Claude and muse.a
 
 ### Try the development shell on Tab5
 
-This debug build requires a host. The Tab5 runs [layout, tap and key handling](tab5/landscape.xang) on RV32I. The development PC runs the shared xang shell, dictionary, Muse and boot checks for edits. A [USB bridge](host/tab5_shell.py) exchanges input events and frames. The Tab5 bridge uses only the local Muse provider. AI conversion shares drafts with Muse on the development PC.
+This debug build requires a host. The Tab5 runs [layout, tap and key handling](tab5/landscape.xang) on RV32I. The development PC runs the shared xang shell, dictionary, Muse and boot checks for edits. A [USB bridge](host/tab5_shell.py) exchanges input events and frames. This example starts with local Muse. AI conversion shares drafts with the selected model. For `/app` and app handoff, use the [combined shell and app build](tab5/player/README.md#usb-で操作を渡す).
 
 Follow the steps above with a fresh `$lab`, start Muse and add `--host 127.0.0.1 --port 19070` to the shell server command. In another terminal with ESP-IDF 5.4.4 enabled, set `lab` to the same absolute path and run from the repository root.
 
@@ -152,7 +162,7 @@ node tools/tab5/build-layout.mjs "$lab" "$lab/layout.xsqt"
 )
 uv run --with unicorn==2.1.4 --with pyelftools==0.33 python -B -m tools.tab5_elf \
   --boot "$lab/build-shell/xos_tab5.elf"
-uv run --with pillow python -B -m unittest tests/test_tab5_shell.py
+uv run --with pillow --with pyserial==3.5 python -B -m unittest tests/test_tab5_shell.py
 ```
 
 [Check the board and flash layout](../adapters/boards/tab5/README.md#実行と復元) before flashing this build. On the USB host, set `PORT` to the verified serial device and close any serial monitor. For a separate development PC, forward its loopback port over SSH with `-L 127.0.0.1:19070:127.0.0.1:19070`.
@@ -210,12 +220,16 @@ node --test tests/native_device.mjs tests/native_muse.mjs tests/native_ai_parity
 node tests/native_editor.mjs "$lab/tree"
 node tests/native_dos_colors.mjs "$lab/tree"
 node tests/native_app_parts.mjs "$lab/tree"
+node tests/app_budget.mjs "$lab/tree"
+XOS_PORTABLE=1 node tests/app_budget.mjs "$lab/tree"
 node tests/native_font.mjs "$lab/tree" "$lab/rom"
 node tests/native_shell.mjs "$lab/tree" "$lab/rom" "$image"
 node tests/native_live.mjs "$lab/tree" "$lab/rom" "$image"
 ```
 
 For the sample build, append `--samples` to both of the last two test commands.
+
+Run `node --test tests/app_bundle.mjs tests/app_program.mjs` and `node tests/app_scale.mjs` to check portable packages. Add `--large` to the latter to test module switching, editing, undo and full assembly with 1024 sources and a 1 GiB data file. Allow at least 2 GiB of temporary space plus room for the build.
 
 </details>
 
@@ -328,7 +342,7 @@ Assemble a single edited file with `"$work/host/xangc" "$work/gen/second" input.
 [`apps/`](../apps/) and [`samples/apps/`](../samples/apps/) hold portable SUBLEQ binaries. Programs can reach that format in several ways.
 
 - The [xang tools](../apps/xang/) are assembled from [`.xang` sources](xang/src/). The [development shell](host/shell/os/) also uses xang for input and rendering.
-- [arcade.py](arcade.py) generates instructions for games such as tic-tac-toe. We used [Z3 checks](prove_calc.py) to select the calculator’s [calc.bin](../samples/apps/calc.bin) from candidates generated by Muse. [calc_ui.py](calc_ui.py) generates its input and display programs.
+- [arcade.py](arcade.py) generates instructions for games such as tic-tac-toe. We used [Z3 checks](prove_calc.py) to select the calculator’s [calc.bin](../samples/apps/calc.bin) from candidates generated by Muse. [calc_ui.py](../samples/tools/calc_ui.py) generates its input and display programs.
 
 ## Local socket pair
 
@@ -352,57 +366,9 @@ uv run python -B -m tools.raw images
 uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_raw*.py' -v
 ```
 
-- `images/tab5-ram.bin` targets ESP32-P4 RAM and an active USB Serial/JTAG interface. **Do not flash this image.** The display and touch demo uses a separate build.
-- `images/BOOTAA64.EFI` targets Arm64 UEFI on the UNO Q. The test boots it on a temporary QEMU disk.
+The command creates `images/BOOTAA64.EFI` for Arm64 UEFI on the UNO Q. The [tests](../samples/tests/test_raw.py) exercise the game and its UEFI I/O. The [QEMU test](../samples/tests/test_raw_efi.py) boots the image from a temporary disk.
 
-Both images start the game directly. They share the game's SUBLEQ code and its input and display logic. Each board adds one SUBLEQ driver and native startup, interpreter and I/O code. The [tests](../samples/tests/test_raw.py) compare all 24 cells. This revision still needs a hardware test.
-
-Enter 1–9 to play in row-major order. The last character after the nine squares shows the next player (1 or 2), winner (X or O) or draw (=). Try 1, 4, 2, 5, 3 to get `XXXOO....X`. Use 0 to reset and # to exit. The UNO Q returns to firmware and the Tab5 waits for reset.
-
-## Tab5 panel image
-
-Build Pocket Arcade for Tab5 v3 (ST7121 display and ST712x touch). The standard packer uses the Python standard library and checked-in binaries. Choose new output paths.
-
-```sh
-uv run python -B -m tools.panel panel.bin
-uv run python -B -m tools.panel --ram panel-ram.bin
-uv run python -B -m tools.panel_probe panel-test-ram.bin
-uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_panel*.py' -v
-```
-
-Check the three calculator binaries without loading a model. Training and generation run only during development.
-
-```sh
-uv run --with unicorn==2.1.4 python -B -m unittest discover -s samples/tests -p 'test_calc*.py' -v
-uv run --with z3-solver==4.15.4.0 python -B -m tools.prove_calc
-```
-
-Use `panel.bin` for normal operation. Check the board, partition layout and backup before updating the app partition. Preserve the existing ESP-IDF bootloader. The app uses ROM routines for delays and cache invalidation and links no SDK or GUI library. The optional `--trace` build sends diagnostics including touch coordinates over USB. Both RAM images are for the ROM loader only. **Do not flash them.**
-
-To compare the two boot paths, build a three-segment diagnostic image with `uv run python -B -m tools.panel_probe --flash panel-test-flash.bin`. Replay opens CALC first and ends at HOME. Restore the normal image for finger input.
-
-Tap LIGHTS to turn all the lights off, LINES to place three marks in a row, or RISE to predict the next number. RESET restarts the game and HOME opens the menu. CALC opens the three-digit calculator. Try `12 + 7 =` for 19 and `AC 8 − 13 =` for −5. Use HOME at the top right to return to the menu.
-
-The [earlier on-device replay](../samples/tests/fixtures/tab5/README.md) checks the application state and framebuffer checksums. The initial version displayed the menu but missed finger input. The revised reader checks all ten contact slots. The Tab5 responded to a physical tap with the revised game image (`1902490`).
-
-### Choose the menu order
-
-Run `uv run python -B -m tools.panel sorted.bin --menu rise lights lines calc` to place RISE first. List each ID from the [catalogue](panel_apps.py) exactly once. Omit the option in a standard build to use the stored UI. Specifying an order rebuilds the artwork and touch program only. Requesting the default order produces the same bytes as a normal build.
-
-An ID names the entry in `samples/apps/<ID>.bin`. Registration order fixes dispatch numbers independently of screen position. XSQT version 1 uses variable-length programs, 24 cells, touch and LCD. The builder rejects duplicates, unsupported versions or I/O, missing entries and invalid instructions. Key zero initializes an app. Touch events trigger actions and redraws. HOME returns to the menu. The next app reuses the scratch frame. This does not persist sessions or load arbitrary external programs.
-
-### Add CALC to the three games
-
-Build both images from the same sources on the development PC. These are for RAM loading only. **Do not flash them.**
-
-```sh
-uv run python -B -m tools.panel --ram three-ram.bin --games-only --menu rise lights lines
-uv run python -B -m tools.panel --ram four-ram.bin --menu rise lights lines calc
-```
-
-With `--games-only`, the builder clears the fourth route, omits the CALC programs and draws only the background there. The three-game RAM build without `--trace` reads no CALC program files. To add CALC, drop the flag and include `calc` in the menu order. This fills the route with the action, input and view IDs and includes the [three CALC programs](../samples/apps/). The builder regenerates menu touch handling (SUBLEQ) and artwork. Tab5 machine code, drivers and peripheral data stay identical. This covers fixed slots and build-time registration only.
-
-Run the `test_panel*.py` command above to [compare images](../samples/tests/test_panel_apps.py) and [execute RV32I](../samples/tests/test_panel.py). The RAM images measured 84,352 and 103,488 bytes respectively. Tapping the vacant card launched nothing. In the four-app build we entered `12 + 7 =` and other calculations, pressed HOME, opened LIGHTS and made a move. After each input the tests matched state and pixels against the reference and checked that the routes, directory and all programs stayed intact. The standard flash image is 103,536 bytes. This comparison ran on the development PC. Physical taps and display output remain unverified for this change.
+Enter 1–9 to play in row-major order. The last character after the nine squares shows the next player (1 or 2), winner (X or O) or draw (=). Try 1, 4, 2, 5, 3 to get `XXXOO....X`. Use 0 to reset and # to exit. The UNO Q returns to firmware.
 
 ## Run one SUBLEQ instruction on an Arm64 PC
 
@@ -534,4 +500,4 @@ uv run --with unicorn==2.1.4 --with pyelftools==0.33 python -m tools.tab5_elf --
 uv run --with unicorn==2.1.4 --with pyelftools==0.33 python -m tools.tab5_elf adapters/boards/tab5/build-arcade/xos_tab5.elf
 ```
 
-The [Tab5 panel image](#tab5-panel-image) is a separate sample with an optional calculator.
+[All Tab5 builds](../docs/hardware.en.md#tab5-firmware) use ESP-IDF and FreeRTOS. Use the [common player](tab5/player/README.md) to embed an XAZ4 app.

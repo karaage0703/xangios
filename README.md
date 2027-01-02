@@ -9,13 +9,43 @@
 
 xangiOS は、専属 AI と一緒に自分の道具を育てる **Personal Agentic OS** の研究プロジェクトです。あなたの好みを学んだ AI が、必要なときにアプリを作る OS を目指しています。将来は、個人版として公開するものを **AI モデルとシステムプロンプトだけ** に絞りたいと考えています。
 
-**[すぐに試す（Quick Start）](docs/quick-start.md)**
+**[xangiOS Factory で遊ぶ（HTML をダウンロード）](https://github.com/karaage0703/xangios-factory/releases/download/v0.1.0/xangios-factory-v0.1.0.html)**
+
+<details>
+<summary>AI に xangiOS Factory の起動を頼む</summary>
+
+```text
+この HTML を保存してブラウザーで開いてください。保存済みなら前回のファイルを使ってください。
+https://github.com/karaage0703/xangios-factory/releases/download/v0.1.0/xangios-factory-v0.1.0.html
+```
+
+</details>
+
+**[AI シェルを起動して会話する（Quick Start）](docs/quick-start.md)**
+
+<details>
+<summary>AI シェルのセットアップ用プロンプト</summary>
+
+Codex や Claude Code など、この PC でコマンドを実行できる AI に、次の文をそのまま貼り付けてください。
+
+```text
+この PC で xangiOS の AI シェルを使えるようにしてください。
+手元に xangiOS がなければ、https://github.com/karaage0703/xangios を新しいフォルダにダウンロードしてください。
+Node.js 22 以上が使えるか確認し、インストールが必要なら先に私に聞いてください。
+docs/quick-start.md を読み、Codex、Claude Code、muse.ai のどれを使うか私に聞いてください。
+ログインが必要なら、私が自分で操作できるように手順を教えてください。
+start.mjs のあるフォルダで、選んだサービスの起動コマンドを実行してください。
+サーバーは動かしたまま、Open の後に表示された URL と停止方法を教えてください。
+下書きをクラウドに送らないよう、入力前に IME の選び方を教えてから、最初の会話を案内してください。
+```
+
+</details>
 
 <p>
   <img src="docs/images/xangios-cover.png" alt="青い×印のチップと、同じグラフを表示する2台の端末" width="640">
 </p>
 
-[設計思想](docs/design.md) · [レイヤー構成](#xangios-レイヤー構成) · [シェルの使い方](docs/usage.md) · [形式検証](docs/formal-verification.md) · [関連研究](docs/related-work.md)
+[設計思想](docs/design.md) · [レイヤー構成](#xangios-レイヤー構成) · [シェルの使い方](docs/usage.md) · [アプリ開発](docs/app-development.md) · [形式検証](docs/formal-verification.md) · [関連研究](docs/related-work.md)
 
 ## 自分自身を書き換える OS
 
@@ -84,6 +114,10 @@ DGX Spark の仮想マシンで xangiOS の試作版を起動し、300 億パラ
 
 三目並べのバイナリを 1 バイトも変えずに、Arm64 と RISC-V（RV32I）のエミュレーターで動かしました。CPU ごとに SUBLEQ の実行器を用意することで、同じプログラムを使えます。
 
+機器を替えても、同じアプリを同じファイルから開けることを目指しています。[共通プレイヤー](tools/player/README.md)では、命令列と素材をまとめた `.bin` を使います。画面の向きや入力装置の違いは、各機器が吸収します。
+
+`node start.mjs muse --app demo.bin` で AI シェルを起動し、`/app` と入力するとアプリを開けます。途中で[シェルの AI に操作を任せる](tools/host/player/README.md#モデルに操作を渡す)こともできます。手動で遊ぶときは `muse` を省略できます。
+
 将来的には、[独自 CPU](docs/hardware.md#独自-cpu-で同じバイナリを実行する条件)を作ることも考えています。
 
 ## AI ネイティブな言語 xang と xan
@@ -112,4 +146,4 @@ AI がプログラムを作るたびに、生成したバイナリが仕様ど�
 
 ## ライセンス
 
-xangiOS 本体には [MIT ライセンス](LICENSE) を適用します。Tab5 の液晶初期化データのうち、[Espressif 由来の部分](adapters/boards/tab5/NOTICE.md)には [Apache License 2.0](adapters/boards/tab5/LICENSE-esp.txt) が適用されます。
+xangiOS 本体には [MIT ライセンス](LICENSE) を適用します。Tab5 のビルドで使う [Espressif の液晶初期化データ](adapters/boards/tab5/NOTICE.md)には [Apache License 2.0](adapters/boards/tab5/LICENSE-esp.txt) が適用されます。

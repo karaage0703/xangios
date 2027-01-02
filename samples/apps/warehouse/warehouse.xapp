@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "entry": "main.xang",
+  "modules": ["inventory.xang", "display.xang"],
+  "pages": 262144
+}

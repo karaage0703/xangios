@@ -59,7 +59,7 @@ export async function claude(prompt, schema, notify, signal) {
       '--disable-slash-commands', '--setting-sources', '', '--no-session-persistence',
       '--settings', '{"disableAllHooks":true}', '--effort', 'low',
       '--system-prompt', input.schema === 'text'
-        ? 'Web検索は無効です。要求されたパスまたはソース本文のみを返してください。'
+        ? 'Web検索は無効です。要求されたパス、ソース本文、またはアプリの操作1行だけを返してください。'
         : 'Web検索は無効です。次のスキーマのキー順でJSONだけを返してください。' +
           '説明やコードフェンスは不要です。\n' + JSON.stringify(input.schema),
     ];

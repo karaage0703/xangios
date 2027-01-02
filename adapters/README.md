@@ -5,7 +5,7 @@
 ## 基板の起動と入出力
 
 - [UNO Q](boards/uno-q/README.md) は UEFI から起動します。機器上の入力を待たず、検査結果を返します。
-- [Tab5](boards/tab5/README.md) は標準の ESP-IDF 版で同じ検査を行います。電卓やゲームを使う[液晶サンプル](boards/tab5/README.md#液晶とタッチのバイナリ版)は別に組み立てます。
+- [Tab5](boards/tab5/README.md) は ESP-IDF と FreeRTOS を使います。基板の起動検査やゲームを試す場合と、[共通プレイヤー](../tools/tab5/player/README.md)でアプリを開く場合でビルド先が分かれます。
 - [仮想ボード専用コード](../tools/qemu/README.md)は開発 PC で使います。
 
 ## RAM と呼び出し規約
@@ -23,21 +23,19 @@
 
 ## バイナリだけで組む版
 
-[組み立て方と操作](../tools/README.md#バイナリだけで組む版) · [両機種の照合](../samples/tests/test_raw.py) · [UEFI 起動試験](../samples/tests/test_raw_efi.py)
+[UNO Q の組み立て方と操作](../tools/README.md#バイナリだけで組む版) · [実行器の検査](../samples/tests/test_raw.py) · [UEFI 起動試験](../samples/tests/test_raw_efi.py)
 
-三目並べを題材に、入出力のどこまでを SUBLEQ で書けるか試しました。起動イメージに含めるコードは、機種別の `entry.bin` と 3 本の SUBLEQ だけです。デバッグ用シェル、C ランタイム、ESP-IDF、LVGL は組み込みません。CPU と基板が提供する起動機能は使います。
+UNO Q で三目並べを起動するサンプルです。Python 標準ライブラリと次のバイナリから UEFI アプリを組み立てます。
 
-- **共通の 2 本**は[三目並べ](../samples/apps/lines.bin)、[キー入力と盤面表示](../samples/apps/lines_io.bin)です。両機種に同じバイト列を入れます。
-- **機種別の 1 本**は SUBLEQ のドライバです。Tab5 の [port.bin](boards/tab5/port.bin) は USB の送受信可否を調べ、1 バイトの転送と送信確定の順序を決めます。UNO Q の [port.bin](boards/uno-q/port.bin) は UEFI の入力が未準備なら再試行します。
-- **機種別の機械語**は [RV32I](boards/tab5/entry.bin) と [Arm64](boards/uno-q/entry.bin)です。起動、セルの初期化、呼び出し先の制限、命令実行、レジスタまたは UEFI の操作を行います。各ファイルには既存の [RV32I](arch/rv32i/loop.bin) または [Arm64](arch/arm64/loop.bin) の実行ループをそのまま 1 回収録します。機械語は [RV32I](../tools/raw_tab5.py) と [Arm64](../tools/raw_efi.py) の命令語から再生成して照合できます。
+- SUBLEQ の 3 本は[三目並べ](../samples/apps/lines.bin)、[キー入力と盤面表示](../samples/apps/lines_io.bin)、[UEFI 入出力ドライバ](boards/uno-q/port.bin)です。
+- [Arm64 の機械語](boards/uno-q/entry.bin)は起動、セルの初期化、呼び出し先の制限、命令実行、UEFI の操作を行います。[実行ループ](arch/arm64/loop.bin)を 1 回収録します。[命令語](../tools/raw_efi.py)から再生成して照合できます。
 
 ### 起動とセルの受け渡し
 
 [組み込み順](../tools/raw.py)は 0 が三目並べ、1 が入力と表示、2 がドライバです。起動時に新しい 24 セルで 0 を実行し、1 で盤面を組み立てます。セル 0〜17 は[ゲームの状態](../tools/arcade.py)です。セル 18 が次の処理、19 が受信値や状態、20 が送信文字（0 は入力要求）、21 が表示位置、22〜23 は作業用です。ドライバから戻るときに作業用セルをクリアします。
 
 - セル 18 の 0〜2 は同じ番号のプログラムを呼びます。0 の後は必ず 1 へ戻ります。5 は終了です。
-- 3 は入力、4 は出力です。Tab5 の 6 は USB Serial/JTAG の EP1_CONF 下位 3 ビットの取得、7 は WR_DONE への書き込みです。直接操作を 1 回行うたびに 2 へ戻ります。[ドライバ](../tools/line_io.py)が次の操作を選びます。
-- Tab5 では EP1（0x500D2000）と EP1_CONF（+4）だけを操作します。受信可能はビット 2、送信可能はビット 1、送信確定はビット 0 です。ESP-IDF 5.4.4 の ESP32-P4 用 `reg_base.h` と `usb_serial_jtag_reg.h` に対応します。USB が利用可能な状態で RAM に読み込まれることが前提です。
+- 3 は入力、4 は出力です。操作の後は 2 へ戻り、[ドライバ](../tools/line_io.py)が次の操作を選びます。
 - UNO Q では UEFI の ReadKeyStroke と OutputString を使います。EFI_NOT_READY は −1 でドライバへ渡します。ファームウェア内部のデバイス制御はこのイメージに含まれません。
 
-[検査](../samples/tests/test_raw.py)は同じキー列で共通プログラムの全セルと出力を比較します。Tab5 は USB レジスタを模擬し、UNO Q は UEFI 呼び出しを模擬した試験に加えて QEMU の UEFI でも起動します。旧版では Tab5 実機の USB 入出力で勝敗とリセットを確認しました。現行版はどちらの実機でもまだ確認していません。Tab5 の[液晶とタッチ](boards/tab5/README.md#液晶とタッチのバイナリ版)は別のイメージで試します。
+[検査](../samples/tests/test_raw.py)では UEFI 呼び出しを模擬します。さらに [QEMU の UEFI](../samples/tests/test_raw_efi.py) でも起動します。

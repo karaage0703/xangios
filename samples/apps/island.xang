@@ -1,0 +1,229 @@
+# Island depot
+# Left tap or action 1 makes goods. Right tap or action 2 ships stock.
+# Observe stock and total shipped. State version 1 reserves 80..89.
+# @memory 4096
+# @state 1
+# @observe 80 2
+# @action 84 1
+# @tilemap 2048 17 17 18 88
+# @sprite 1 217FA0 389DB4 6ACBC4
+# |11111111|
+# |11211111|
+# |11123111|
+# |11111111|
+# |11111121|
+# |21111112|
+# |11111111|
+# |11111111|
+# @sprite 2 EFCE87 FFE5A2 D9AC6A
+# |22222112|
+# |22222222|
+# |21222222|
+# |22222222|
+# |22222122|
+# |22222222|
+# |22222222|
+# |11113111|
+# @sprite 3 7EBB67 92CF76 C5DE75
+# |22221112|
+# |21222222|
+# |22322222|
+# |22222222|
+# |22222122|
+# |22222212|
+# |22222222|
+# |11111221|
+# @sprite 4 7EBB67 92CF76 227260 3C9660 604738 C5DE75
+# |22211222|
+# |22133122|
+# |21364412|
+# |13444431|
+# |13444331|
+# |21333312|
+# |22155122|
+# |11111112|
+# @sprite 5 233451 586B79 9BB4AF F9BB49
+# |11111111|
+# |33333333|
+# |12212212|
+# |24224224|
+# |12212212|
+# |33333333|
+# |22222222|
+# |11111111|
+# @sprite 6 1B344E C94436 FD7047 FFF4CC 375C72 74C9C4 FFBB53
+# |..1111..........|
+# |..1331..........|
+# |..1221..........|
+# |..1441...111....|
+# |..1331...131....|
+# |..1221...141....|
+# |..1111...121....|
+# |....11....11....|
+# |..1131..1131..11|
+# |1133311133311131|
+# |1444444444444441|
+# |1555555555555551|
+# |1566156611111111|
+# |1566156615555111|
+# |1555555517777111|
+# |1111111111111111|
+# @sprite 7 1B344E 375C72 DB6042 FBA94E FFF4CC 74C9C4
+# |......1111......|
+# |....11333311....|
+# |..113344443311..|
+# |1133444444443311|
+# |1333333333333331|
+# |1555555555555551|
+# |1666166616661661|
+# |1222122212221221|
+# |1555555555555551|
+# |1222222222222221|
+# |1211111111111121|
+# |1214444444444121|
+# |1212222222222121|
+# |1211111111111121|
+# |1211111111111121|
+# |1111111111111111|
+# @sprite 8 633943 BD5E30 EE913B FFD372
+# |11111111|
+# |14344331|
+# |14344331|
+# |13333331|
+# |13333331|
+# |13222331|
+# |12222221|
+# |11111111|
+# @sprite 9 1B344E DE493A FD7548 FFF5D8 FFB74F 549AAA A5F8DE
+# |.......11.......|
+# |.......12.......|
+# |.......14.......|
+# |...11..11.......|
+# |...12.111111....|
+# |...14.144441....|
+# |...11.161161....|
+# |..1111144441....|
+# |..15555555511111|
+# |111111111111111.|
+# |.1333333333331..|
+# |..12222222221...|
+# |...111111111....|
+# |.77777777777777.|
+
+load r0 24
+eq r0 0 boot
+eq r0 2 sail
+load r1 80
+eq r0 1 tap
+load r2 84
+eq r2 1 make
+eq r2 2 ship
+fail
+:tap
+load r2 25
+le r2 159 make
+goto ship
+:make
+set r1 1+r1
+le r1 8 update
+set r1 8
+goto update
+:ship
+load r2 81
+store 81 r1+r2
+store 29 r1+r2
+set r1 0
+:update
+store 80 r1
+store 27 3+r1
+ok
+
+:sail
+load r1 648
+le r1 319 move
+set r1 -48
+:move
+store 648 4+r1
+ok
+
+:boot
+store 28 2195360
+store 30 1
+store 88 -7
+store 89 -7
+# Water fills the 17 by 17 map.
+store 2048 1
+set r1 1
+:water
+copy 2048 2048+r1 r1
+set r1 r1+r1
+le r1 128 water
+copy 2048 2304 33
+# Build one row with sandy edges, then repeat and narrow the coast.
+store 2084 2
+set r1 2085
+:grass
+store r1 3
+set r1 1+r1
+le r1 2095 grass
+store 2096 2
+set r1 2101
+:land
+copy 2084 r1 13
+set r1 17+r1
+le r1 2254 land
+copy 2048 2084 3
+copy 2048 2094 3
+copy 2048 2101 1
+copy 2048 2113 1
+copy 2048 2237 1
+copy 2048 2249 1
+copy 2048 2254 3
+copy 2048 2264 3
+set r1 2275
+:beach
+store r1 2
+set r1 1+r1
+le r1 2280 beach
+store 2087 4
+store 2088 4
+store 2092 4
+store 2105 4
+store 2111 4
+store 2128 4
+store 2137 4
+store 2204 4
+store 2239 4
+store 2240 4
+store 2246 4
+store 2261 4
+# Conveyor across the island. Sprites remain free for buildings and cargo.
+set r1 2187
+:belt
+store r1 5
+set r1 1+r1
+le r1 2197 belt
+store 27 3
+store 640 43
+store 641 94
+store 642 6
+store 643 4
+store 644 213
+store 645 94
+store 646 7
+store 647 4
+store 648 44
+store 649 254
+store 650 9
+store 651 3
+set r1 652
+set r2 77
+:crates
+store r1 r2
+store 1+r1 146
+store 2+r1 8
+store 3+r1 2
+set r1 4+r1
+set r2 18+r2
+le r1 680 crates
+ok

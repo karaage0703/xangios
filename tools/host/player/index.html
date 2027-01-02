@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xangiOS</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c1c27;color:#f7f6e9;font:16px/1.6 system-ui,sans-serif}
+main{width:min(100%,1280px,calc((100svh - 64px)*16/9));margin:auto}
+.portrait main{width:min(100%,720px,calc((100svh - 64px)*9/16))}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+nav,.row,footer{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+nav{padding:8px 12px}
+h1{font-size:17px;line-height:1.3;margin:0;border-left:4px solid #73e4c2;padding-left:10px;overflow-wrap:anywhere}
+button,summary{cursor:pointer;font-weight:700;font-size:15px;padding:9px 12px;min-height:44px}
+select,input,button,textarea{font-family:inherit;color:inherit;border:1px solid #547888;border-radius:5px;background:#18394b}
+button:hover:not(:disabled),textarea:hover{border-color:#73e4c2}
+button:disabled{opacity:.55;cursor:default}
+#go{background:#73e4c2;color:#102433}
+#go:hover:not(:disabled){background:#a4f6dd}
+:focus-visible{outline:2px solid #ffc34c;outline-offset:2px}
+details{border-top:1px solid #315a6b}
+summary{color:#87efd0}
+summary:hover{background:#18394b}
+details details{margin:10px 0}
+details details summary{padding-left:0;color:#cadde4}
+p{margin:0 0 10px}
+section,#guideBox{padding:0 12px 14px;max-width:76ch}
+textarea{display:block;width:100%;font-size:16px;line-height:1.5;resize:vertical;min-height:92px;margin:6px 0;padding:8px}
+#log,#guideBox{white-space:pre-wrap;overflow-wrap:anywhere}
+#log,#rotate{padding:8px 12px;color:#ffc34c;font-size:14px}
+#log:empty,#rotate{display:none}
+footer{padding:12px;border-top:1px solid #315a6b;color:#abc5cf;font:13px ui-monospace,monospace}
+@media(max-width:720px) and (orientation:portrait){body:not(.portrait) #rotate{display:block;margin:0}}
+@media(max-height:500px) and (orientation:landscape){
+ body:not(.portrait) main{display:flex;flex-direction:column;width:min(100%,177.77svh)}
+ body:not(.portrait) canvas{order:-1}
+}
+body.opening main{display:block;width:min(100%,600px);margin:clamp(20px,12svh,128px) auto;padding:0 18px}
+.opening #rotate,.opening canvas,.opening #agent,.opening footer{display:none!important}
+#picker{padding:clamp(20px,6vw,38px);margin:16px 0;background:#132e3d;border:1px solid #315a6b;border-radius:12px}
+#picker h2{margin:0 0 12px;font-size:clamp(21px,5vw,28px)}
+#picker p{color:#cadde4}
+#picker label{display:inline-block;position:relative;margin-top:14px;background:#73e4c2;color:#102433;border-radius:6px;padding:11px 20px;font-weight:bold;cursor:pointer}
+#picker .secondary{background:#18394b;color:inherit;border:1px solid #547888}
+#picker ul{padding:0;margin:22px 0 0;list-style:none}
+#picker li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #315a6b}
+#picker li button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;color:#87efd0}
+#picker li button:last-child{background:transparent}
+#picker .row{justify-content:flex-start}
+#picker label:focus-within{outline:2px solid #ffc34c;outline-offset:4px}
+#picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+select,#command{font-size:16px;max-width:100%;padding:10px 12px}
+#shellModel{color:#8debd0;font-size:15px;font-weight:700}
+#share{min-height:120px;font:14px monospace}
+#agent section{max-width:900px}
+#assist{color:#87efd0}
+.opening #assist,.opening #tips{display:none}
+#hash{margin-left:auto;font:13px monospace;color:#adc3cf}
+@media(max-width:610px){#hash{display:none}nav{gap:6px}nav button{padding:6px;font-size:14px}h1{font-size:15px}}
+</style>
+<body class="opening">
+<main>
+<nav><button hidden id="home">← シェル</button><h1 id="heading">xangiOS</h1><span id="hash" title="@SHA@"></span><button id="tips" hidden>遊び方</button><button id="assist">AI への指示</button></nav>
+<section id="picker" hidden>
+<h2>アプリ一覧</h2>
+<p id="hint">このブラウザーに保存します。同じ名前のファイルを選ぶと更新します（大文字・小文字は区別しません）。</p>
+<div class="row">
+<label id="add" hidden>追加・更新<input id="install" type="file" accept=".bin,application/octet-stream"></label>
+<label class="secondary">保存せず開く<input id="file" type="file" accept=".bin,application/octet-stream"></label>
+</div>
+<ul id="apps" aria-label="保存したアプリ"></ul>
+</section>
+<p id="handoffNotice" hidden>AI に操作を任せると、アプリの画面と公開情報を AI に送ります。</p>
+<p id="rotate">端末を横向きにすると大きく表示できます。</p>
+<canvas id="display" width="1280" height="720"></canvas>
+<div role="status" id="log"></div>
+<details id="help" hidden><summary>遊び方</summary><p id="guideBox"></p></details>
+<details id="agent"><summary>AI への指示</summary>
+<section>
+<p id="shellModel"></p>
+<label for="prompt">指示</label>
+<textarea maxlength="1200" id="prompt"></textarea>
+<details><summary>AI に渡す操作説明</summary>
+<textarea id="guide" maxlength="4799" aria-label="操作説明"></textarea></details>
+<p id="notice" hidden>操作を任せると、指示と操作説明に加えて、アプリの画面と公開情報を AI に送ります。画面に触れると手動に戻ります。</p>
+<div class="row" hidden><button id="go" aria-describedby="notice" disabled>操作を任せる</button><button id="stop" disabled>自分に戻す</button></div>
+<details id="manual"><summary>手動で一手ずつ試す</summary>
+<p>状態を取得して、下の文章を好きな AI に渡してください。返事の操作を一手ずつ試せます。</p>
+<button id="copy">指示と状態をコピー</button>
+<textarea id="share" readonly aria-label="AI に渡す内容"></textarea>
+<label>返ってきた操作　<input id="command" placeholder="tap 100 200" maxlength="24"></label>
+<button id="apply">一手実行</button>
+</details>
+</section>
+</details>
+<footer><button id="another" hidden>一覧に戻る</button><span>xangiOS</span><span>Web Player</span></footer>
+</main>
+<script type="module">
+const binary='@IMAGE@',port='@WASM@',embedded=@EMBEDDED@;
+@PLAYER@
+</script>
+</html>

@@ -63,7 +63,11 @@ test('held Enter, F3 and F4 act only once and leave IME composition alone', asyn
   const script = html.slice(html.indexOf('const keys ='), html.indexOf('function literal('));
   const events = [];
   const document = {};
-  runInNewContext(script, { document, composing: false, send: (...args) => events.push(args) });
+  const list = { hidden: false };
+  runInNewContext(script, { document, list, composing: false, send: (...args) => events.push(args) });
+  document.onkeydown({ key: 'Enter', keyCode: 13, preventDefault: () => assert.fail() });
+  assert.deepEqual(events, []);
+  list.hidden = true;
   for (const repeat of [false, true, true]) {
     let prevented = false;
     document.onkeydown({
@@ -509,6 +513,29 @@ test('Codex uses an ephemeral chat turn and ignores commentary and foreign event
   await checkSearch(t, dir, 'app-server');
   const { chat } = JSON.parse(await readFile(new URL('../tools/host/shell/guest/codex.json', import.meta.url)));
   await assert.rejects(complete('unsafe', chat, () => {}), /search action/);
+});
+
+test('app control passes a private, temporary screen image to Codex', async t => {
+  const dir = await mockCli(t, 'codex', `
+    const fs = require('node:fs');
+    const args = process.argv.slice(2);
+    if (args.join(' ') === 'login status') {
+      console.error('Logged in using ChatGPT');
+      process.exit(0);
+    }
+    const path = args.at(-2);
+    if (args.at(-3) !== '--image' || args.at(-1) !== '-' ||
+        !args.includes('web_search="disabled"') || !args.includes('features.shell_tool=false') ||
+        fs.readFileSync(0, 'utf8') !== 'tap red' || (fs.statSync(path).mode & 0o077)) process.exit(1);
+    fs.writeFileSync(__dirname + '/path', path);
+    fs.copyFileSync(path, __dirname + '/seen');
+    console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'tap 10 20'}}));
+    console.log(JSON.stringify({type:'turn.completed'}));
+  `);
+  isolateHome(t, dir);
+  assert.equal(await complete('tap red', 'text', undefined, undefined, false, image), 'tap 10 20');
+  assert.deepEqual(await readFile(join(dir, 'seen')), image);
+  assert.equal(existsSync(await readFile(join(dir, 'path'), 'utf8')), false);
 });
 
 test('Codex isolates cwd, environment, flags, prompt and byte limit', async (t) => {

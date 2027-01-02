@@ -61,7 +61,9 @@ function single(headers, name) {
 async function readEvent(req) {
   const headers = req.headersDistinct;
   const length = Number(single(headers, 'content-length'));
-  if (headers['transfer-encoding'] || !Number.isInteger(length) || length < 1 || length > 65536) {
+  // A USB frame can carry a host instruction on its first turn.
+  const limit = req.url === '/usb' || req.url === '/turn' ? 196608 : 65536;
+  if (headers['transfer-encoding'] || !Number.isInteger(length) || length < 1 || length > limit) {
     throw new Error('Invalid size');
   }
   const chunks = [];
@@ -71,7 +73,7 @@ async function readEvent(req) {
   return JSON.parse(utf8.decode(data));
 }
 
-export async function serve({ host, port, frame, viewer, live }) {
+export async function serve({ host, port, frame, viewer, live, player, play, appPage, initialProvider }) {
   if (!isIPv4(host)) throw new Error('loopback or Tailscale IPv4 required');
   const [first, second] = host.split('.').map(Number);
   if (first !== 127 && !(first === 100 && second >= 64 && second <= 127)) {
@@ -82,7 +84,7 @@ export async function serve({ host, port, frame, viewer, live }) {
     function reply(status, data = Buffer.alloc(0), type = 'application/json', extra = {}) {
       req.socket.setTimeout(8000);
       res.writeHead(status, {
-        'Content-Type': type === 'image/png' ? type : type + '; charset=utf-8',
+        'Content-Type': type === 'image/png' || type === 'application/octet-stream' ? type : type + '; charset=utf-8',
         'Content-Length': data.length,
         'Cache-Control': 'no-store',
         'Referrer-Policy': 'no-referrer',
@@ -107,8 +109,26 @@ export async function serve({ host, port, frame, viewer, live }) {
       const headers = req.headersDistinct;
       const validHost = single(headers, 'host') === authority;
       if (req.method === 'GET' || req.method === 'HEAD') {
+        if (appPage && validHost && req.url.startsWith('/image?')) {
+          const image = appPage(req.url.slice(7), true);
+          return image ? reply(200, image, 'application/octet-stream') : reply(404);
+        }
+        if (player && validHost && (req.url === '/app' || req.url.startsWith('/app?'))) {
+          const html = appPage ? appPage(req.url.slice(5)) : req.url === '/app' && player.html;
+          if (!html) return reply(404);
+          return reply(200, html, 'text/html', {
+            'Content-Security-Policy': "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; frame-ancestors 'self'; base-uri 'none'"
+          });
+        }
         const watch = live && req.url === '/watch';
-        if (!validHost || (!watch && !terminalPath(req.url))) return reply(404);
+        if (!validHost || (!watch && (!frame || !terminalPath(req.url)))) return reply(404);
+        // A bookmarked bare origin should start with the launcher's model as well.
+        if (player && initialProvider && !watch && !req.url.includes('model=')) {
+          const separator = req.url === '/' ? '?' : '&';
+          return reply(302, Buffer.alloc(0), 'text/plain', {
+            Location: req.url + separator + 'model=' + encodeURIComponent(initialProvider)
+          });
+        }
         const file = watch ? join(dirname(viewer), 'watch.html') : viewer;
         const html = await readFile(file).catch((error) => {
           if (error.code !== 'ENOENT') throw error;
@@ -118,7 +138,8 @@ export async function serve({ host, port, frame, viewer, live }) {
       }
       if (
         req.method !== 'POST' ||
-        (req.url !== '/frame' && !(live && ['/control', '/watch'].includes(req.url))) ||
+        !(req.url === '/frame' && frame || play && (req.url === '/turn' || req.url === '/usb') || req.url === '/control' && live?.control ||
+          req.url === '/watch' && live?.watch) ||
         !validHost ||
         single(headers, 'origin') !== 'http://' + authority ||
         single(headers, 'content-type')?.split(';', 1)[0].trim().toLowerCase() !==
@@ -129,6 +150,26 @@ export async function serve({ host, port, frame, viewer, live }) {
       const body = await readEvent(req);
       // The request is complete. Device work can outlast the socket read timeout.
       req.socket.setTimeout(0);
+      if (req.url === '/turn' || req.url === '/usb') {
+        const controller = new AbortController();
+        res.once('close', () => controller.abort());
+        if (req.url === '/turn') {
+          const command = await play(body, controller.signal);
+          if (!res.destroyed) reply(200, Buffer.from(JSON.stringify({ command })));
+          return;
+        }
+        const begin = () => {
+          if (!res.headersSent) res.writeHead(200, {
+            'Content-Type': 'text/plain', 'Cache-Control': 'no-store', Connection: 'close',
+            'X-Content-Type-Options': 'nosniff'
+          });
+        };
+        await play(body, controller.signal, line => {
+          if (!res.destroyed) { begin(); res.write(line); }
+        });
+        if (!res.destroyed) { begin(); res.end(); }
+        return;
+      }
       if (req.url === '/control')
         return reply(200, Buffer.from(JSON.stringify(await live.control(body))));
       if (req.url === '/watch') {
@@ -147,6 +188,14 @@ export async function serve({ host, port, frame, viewer, live }) {
       reply(200, image, 'image/png', {
         'X-Suggest': result.suggest ? 'wait' : '',
         'X-App-Tick': result.tick ? '1' : '0',
+        ...(player ? { 'X-Application': encodeURIComponent(player.info.title), 'X-Shell-Model': result.provider } : {}),
+        ...(player?.select && { 'X-App-Catalog': '1' }),
+        ...(result.menu && { 'X-App-List': JSON.stringify(result.menu) }),
+        ...(result.launch ? {
+          ...(result.pageId && { 'X-App-Page': result.pageId }),
+          'X-Launch': result.launch, 'X-Goal': encodeURIComponent(result.goal),
+          ...(result.appName && { 'X-App-Name': result.appName })
+        } : {}),
         'X-Confirm-Disk': result.confirmDisk ? '1' : '0',
         'X-Switch': result.switchProvider ? '1' : '0',
         'X-Terminal': token,
@@ -156,6 +205,7 @@ export async function serve({ host, port, frame, viewer, live }) {
       });
     } catch (error) {
       if (res.destroyed) return;
+      if (res.headersSent) return res.end();
       const status = error?.status;
       reply(Number.isInteger(status) && status >= 400 && status <= 599 ? status : 400);
     }
@@ -265,7 +315,7 @@ export async function checkCodexCli(cwd) {
   await codex([...args, '--help'], cwd, env, undefined, 12000);
 }
 
-export async function complete(prompt, schema, notify, signal, allowSearch = true) {
+export async function complete(prompt, schema, notify, signal, allowSearch = true, image) {
   if (typeof prompt !== 'string' && !Buffer.isBuffer(prompt)) throw new TypeError('Invalid prompt');
   const env = codexEnv();
   const cwd = await mkdtemp(join(tmpdir(), 'xos-dialog-'));
@@ -274,6 +324,11 @@ export async function complete(prompt, schema, notify, signal, allowSearch = tru
     if (schema === 'text') {
       if (notify) throw Error('Source previews are disabled');
       const args = codexExecArgs(null, 'disabled');
+      if (image) {
+        const screen = join(cwd, 'screen.png');
+        await writeFile(screen, image, { flag: 'wx', mode: 0o600 });
+        args.push('--image', screen);
+      }
       const output = await codex([...args, '-'], cwd, env, prompt, 75000, signal);
       return searchedAnswer(utf8.decode(output), true);
     }

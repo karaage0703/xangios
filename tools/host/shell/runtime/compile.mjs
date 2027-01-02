@@ -34,3 +34,20 @@ for (const [name, spec] of Object.entries(programs)) {
 fs.writeFileSync(manifest, JSON.stringify(programs, null, 2) + '\n');
 io.checkImages();
 console.log(Object.keys(programs).length, 'SUBLEQ programs,', instructions, 'instructions');
+
+// --check assembles even modules that startup does not reach. Normal
+// launches assemble on demand. Module zero uses the normal overlay.
+if (io.isPortable && process.argv[4]) {
+  const directory = process.argv[4], count = Number(process.argv[5]);
+  const { moduleImage } = await import(pathToFileURL(join(root, 'tools/host/shell/guest/program.mjs')));
+  for (let id = 1; id < count; id++) {
+    try {
+      const source = fs.readFileSync(join(directory, id + '.xang'), 'ascii');
+      moduleImage(source);
+    } catch (error) {
+      console.error('アプリの部品 ' + id + ' を組み立てられません。' + error.message);
+      process.exit(1);
+    }
+  }
+  console.log('Bundle modules:', count);
+}

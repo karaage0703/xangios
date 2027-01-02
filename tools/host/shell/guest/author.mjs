@@ -78,7 +78,7 @@ function changed(original, final) {
   return run('a_compare', ram, 32 + 6 * words)[3];
 }
 
-function changes(edits, volume) {
+export function changes(edits, volume) {
   const files = new Map();
   let remaining = 24 * 1024 * 1024;
   for (const edit of edits) {
