@@ -1,0 +1,113 @@
+# Warehouse
+# State 1: page number, stock. Actions: [0 open / 1 add / 2 take, page].
+# Each 4 KiB page holds stock in word 0. The shelves are a view of it.
+# @memory 4096
+# @state 1
+# @observe 80 2
+# @action 84 2
+# @tilemap 3072 10 8 24 88
+# @sprite 1 101F31 6C3D33 B96335 E59A40 FFDA75
+# |11111111|
+# |12555521|
+# |12433421|
+# |12344321|
+# |12344321|
+# |12433421|
+# |12333321|
+# |11111111|
+# @sprite 2 101F31 263C50 3F6275
+# |11111111|
+# |12222221|
+# |12222221|
+# |12222221|
+# |12222221|
+# |12222221|
+# |13333331|
+# |11111111|
+# @sprite 3 90BCCD
+# |...1.|
+# |..11.|
+# |.111.|
+# |..11.|
+# |...1.|
+# @sprite 4 90BCCD
+# |.1...|
+# |.11..|
+# |.111.|
+# |.11..|
+# |.1...|
+# @sprite 5 60DFB7
+# |..11..|
+# |..11..|
+# |111111|
+# |111111|
+# |..11..|
+# |..11..|
+# @sprite 6 FF9070
+# |111111|
+# |111111|
+load r0 24
+load r1 80
+set r2 0
+eq r0 0 boot
+eq r0 1 tap
+eq r0 3 command
+ok
+
+:boot
+store 28 1056561
+store 88 -40
+store 89 -64
+store 27 4
+store 640 2
+store 641 143
+store 642 3
+store 643 7
+store 644 283
+store 645 143
+store 646 4
+store 647 7
+store 648 142
+store 649 14
+store 650 5
+store 651 6
+store 652 142
+store 653 282
+store 654 6
+store 655 6
+goto read
+
+:tap
+load r3 25
+load r4 26
+le r3 39 left
+le 280 r3 right
+le 160 r4 take
+set r2 1
+goto read
+:take
+set r2 2
+goto read
+:left
+set r1 -1+r1
+le 0 r1 read
+set r1 262143
+goto read
+:right
+set r1 1+r1
+le r1 262143 read
+set r1 0
+goto read
+
+:command
+load r2 84
+load r1 85
+:read
+store 80 r1
+store 82 r2
+# Read a page into the window, then run inventory.
+store 576 1
+store 577 1
+store 578 r1
+store 579 2048
+ok

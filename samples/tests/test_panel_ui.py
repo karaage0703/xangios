@@ -24,7 +24,7 @@ def decode(name):
 
 
 INPUT, VIEW = decode("panel_input"), decode("panel_view")
-ART = (ROOT / "adapters/boards/tab5/panel_art.bin").read_bytes()
+ART = (ROOT / "samples/assets/panel_art.bin").read_bytes()
 IDS = panel_ui.atlas()[0]
 
 
@@ -37,7 +37,6 @@ def tap(state, x, y, draw=1):
         m = run(decode(GAMES[mode]), m)
         m[18] = mode
     # The calculator uses 9..12 for decimal decomposition across view calls.
-    # Keep the final scratch values for comparison with the hardware trace.
     if mode == 4:
         m[21] = 0
         view = decode("calc_view")

@@ -133,6 +133,21 @@ ram[58] = 9;
 assert.throws(move, /アプリの実行を停止/);
 console.log('XSQT app parts and undefined call rejection OK');
 
+// A larger app may use its last word, but the device windows stay fixed.
+assert.equal(ram.length, 2048);
+assert.throws(() => new App('store 2048 1\nok\n'), /実行/);
+const big = new App('# @memory 65536\nstore 65535 7\nload r0 65535\nstore 29 r0\nok\n');
+assert.equal(big.ram.length, 65536);
+assert.equal(big.score, 7);
+assert.throws(() => big.step(new Int32Array(2048)), /実行/);
+const button = new App('# @sprite 1 FFFFFF\n# |1|\nstore 27 1\nstore 640 40\nstore 641 20\n' +
+  'store 642 1\nstore 643 8\nload r0 26\neq r0 24 bad\nok\n:bad\nfail\n');
+assert.throws(() => button.check(), /実行/);
+assert.equal(button.ram[24], 0);
+assert.throws(() => new App('# @memory 65536\nstore 65536 1\nok\n'), /実行/);
+for (const spec of ['0', '2047', '65537', '4096.5', '4096\n# @memory 8192'])
+  assert.throws(() => new App('# @memory ' + spec + '\nok\n'), /@memory/);
+
 // A full disk still permits updating the selected app. It must never
 // advertise an existing slot as empty or silently alias the last slot.
 const copy = fs.mkdtempSync(path.join(tmpdir(), 'app-slots-'));
@@ -140,12 +155,14 @@ try {
   assert.deepEqual(appSlots.map(s => s.index), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.ok(appSlots.every(s => !s.installed));
   fs.cpSync(tree, copy, { recursive: true });
+  const sprite = '# Test 8\n# @memory 8192\n# @sprite 1 ffcc00\n# |.1|\n' +
+    'store 8191 8\nload r0 8191\nstore 29 r0\nstore 27 1\nstore 642 1\nstore 643 2\nok\n';
   for (const { index, name } of appSlots) {
     const program = [
       '# Test ' + index, 'store 29 ' + index, 'store 31 0',
       'store 42 20', 'store 43 20', 'store 44 255', 'call 1', 'ok', '',
     ].join('\n');
-    fs.writeFileSync(path.join(copy, name), program);
+    fs.writeFileSync(path.join(copy, name), index === 8 ? sprite : program);
   }
   const full = pathToFileURL(path.join(copy, 'tools/host/shell/'));
   const { Apps } = await import(new URL('guest/app.mjs', full));
@@ -155,6 +172,10 @@ try {
   assert.match(apps.list(), /\/app 8  Test 8$/);
   const active = apps.latest([['recent', { paths: ['os/app8.xang'] }]]);
   assert.equal(active.score, 8);
+  assert.equal(active.ram.length, 8192);
+  assert.equal(apps.entries.get(1).ram.length, 2048);
+  active.draw(pixels, 322, 1, 1);
+  assert.equal(pixels[325], 0xffcc00);
   assert.equal(apps.entries.get(1).score, 1);
   const select = answer => selectSource('変更', prompt => {
     assert.ok(!prompt.split('\n').includes('新規作成用'));

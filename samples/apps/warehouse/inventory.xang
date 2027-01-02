@@ -1,0 +1,28 @@
+# Inventory
+load r0 82
+load r1 80
+load r2 2048
+le r2 -1 invalid
+le 81 r2 invalid
+eq r0 0 show
+eq r0 1 receive
+eq r0 2 take
+:invalid
+fail
+:receive
+set r2 1+r2
+le r2 80 save
+set r2 80
+goto save
+:take
+eq r2 0 show
+set r2 -1+r2
+:save
+store 2048 r2
+store 577 2
+store 578 r1
+store 579 2048
+:show
+store 81 r2
+store 576 2
+ok

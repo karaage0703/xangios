@@ -68,6 +68,18 @@ Ask the AI in the [development shell](usage.en.md) and it changes the settings o
 
 You can change the colors and even the program that decides how to respond to your input. The development shell starts each new version in a separate environment and checks it before switching. If the check fails, you can keep using the previous version.
 
+### Changing a running app
+
+Start a portable [external app](usage.en.md#control-and-edit-a-running-app) with `--agent` to let the connected AI observe, act and edit through the same interface. It can also change the observation and action declarations. The shell checks each candidate separately and switches between events. Matching memory layouts and state versions preserve the current data. A change to either starts the new code with its initial state. Use `undo` to restore the previous code and state together.
+
+### Scaling to larger PC apps
+
+The portable [package loader](usage.en.md#run-a-multi-module-app) assembles modules independently. It keeps the entry and the 16 most recently used modules resident. The app chooses which module to run next. Only modules that run consume the shared event budget. The [development shell limits](../tools/host/shell/runtime/app-limits.mjs) preserve the [instruction table format](subleq-os.en.md).
+
+Working memory still holds up to 65536 cells and the display covers 320 × 320 pixels. Apps can exchange 4 KiB pages with a separate data space of up to 1 GiB. Each event copies working memory, modified pages and their index entries. Unmodified pages can be shared with the previous revision. A private snapshot at startup isolates running apps from later changes to the original files.
+
+Module order and data layout stay fixed within a revision. Candidate checks include assembly, startup and, when preserving state, probes on a copy of live data. They cannot verify the meaning of every operation. Migrating incompatible state and persisting changes across launches remain future work.
+
 ## Running AI on xangiOS
 
 We used KVM on a DGX Spark running Linux to boot xangiOS in a virtual machine. Inside the VM, we ran inference for a 30-billion-parameter language model using SUBLEQ. The guest runs without Linux. In the GPU configuration, xangiOS identifies sections that can run in parallel and the host executor sends that work to the GPU.
@@ -101,15 +113,17 @@ To catch mistakes like this, we check whether **the exact sequence of SUBLEQ ins
 
 ```mermaid
 flowchart TD
-    user["User"] -->|Goal| ai["Personal AI"]
+    user["User and personal AI"] -->|Agree on goals and examples| spec["Input conditions and expected results"]
+    spec --> ai["AI generates an implementation"]
     ai -->|xang or xan| assembler["Assembler"]
     assembler --> binary["SUBLEQ binary"]
-    ai --> spec["Input conditions and expected results"]
-    spec --> proof["AI writes a proof"]
+    spec --> properties["Implementation-independent properties"]
+    properties --> proof["AI generates a Lean 4 proof"]
     binary --> proof
-    spec --> check["Device checks the proof"]
-    binary --> check
-    proof -->|Lean 4 proof| check
+    binary --> package["Distribute binary and proof together"]
+    proof --> package
+    package --> check["Device checks the proof against the binary and specification"]
+    spec --> check
     check -->|Fail| ai
     check -->|Pass| app["Save the specification, binary and proof"]
     app -->|Input conditions met| cpu["SUBLEQ interpreter or custom CPU"]
@@ -117,10 +131,14 @@ flowchart TD
 
 You and your AI can clarify the specification by working through examples where different interpretations give different answers. For addition, that means deciding what happens when the sum exceeds the integer range. A proof covers only what the specification says. If the binary or the specification changes, the device must check the proof again.
 
+An xang or xan program is both the output of AI generation and the source code for the assembler. We want another AI to be able to rebuild the app from its specification and the properties it must satisfy, even if the original code is gone. The [app development guide](app-development.en.md) uses a factory game to show which files to keep and what to check after each change.
+
 ## Keeping your tools when you change AI models or devices
 
 A binary on your device can still run after you lose access to the AI that built it. If you ask a different AI to improve the tool, the specification and examples help it preserve the behavior you rely on.
 
 We ran the same [tic-tac-toe (Japanese)](../adapters/README.md#バイナリだけで組む版) binary with the same moves on Arm64 and RISC-V emulators. Both produced the same board and outcome. We provide an interpreter for each CPU architecture and startup and I/O routines for each board.
+
+The same principle applies to app distribution. Apps define the logical screen and the meaning of inputs. Each device handles rotation and maps physical input back to logical coordinates. Port the [common player](../tools/player/README.en.md) once to run existing apps unchanged.
 
 Next we want to see whether the same binary gives the same results on a [custom CPU](hardware.en.md#running-the-same-binary-on-a-custom-cpu) that executes SUBLEQ directly.

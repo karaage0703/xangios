@@ -9,13 +9,43 @@
 
 xangiOS is a research project exploring a **Personal Agentic OS** where you and your AI shape your tools together. We want the AI to learn your preferences and build apps as you need them. Eventually, we hope to release a personal edition consisting of **just an AI model and a system prompt**.
 
-**[Quick Start](docs/quick-start.en.md)**
+**[Play xangiOS Factory (download the HTML file)](https://github.com/karaage0703/xangios-factory/releases/download/v0.1.0/xangios-factory-v0.1.0.html)**
+
+<details>
+<summary>Ask AI to launch xangiOS Factory</summary>
+
+```text
+Open this HTML file in my browser. Use my saved copy if I have one, or download it first.
+https://github.com/karaage0703/xangios-factory/releases/download/v0.1.0/xangios-factory-v0.1.0.html
+```
+
+</details>
+
+**[Start the AI shell and chat with it (Quick Start)](docs/quick-start.en.md)**
+
+<details>
+<summary>Setup prompt for the AI shell</summary>
+
+Paste this into Codex, Claude Code or another assistant that can run commands on this computer.
+
+```text
+Help me start the xangiOS AI shell on this computer and send my first message.
+Use my existing xangiOS folder or download https://github.com/karaage0703/xangios into a new one.
+Check for Node.js 22 or later. Ask before installing anything.
+Follow docs/quick-start.en.md and ask which service I want to use (Codex, Claude Code or muse.ai).
+Guide me through any sign-in steps so I can enter my credentials myself.
+In the folder containing start.mjs, run the command for the service I chose.
+Keep the server running and give me the URL printed after Open and instructions to stop it.
+Before I type, explain how to select IME to keep drafts local. Then walk me through my first chat.
+```
+
+</details>
 
 <p>
   <img src="docs/images/xangios-cover.png" alt="A chip marked with a blue × and two devices displaying the same graph" width="640">
 </p>
 
-[Design](docs/design.en.md) · [Architecture layers](#xangios-architecture) · [Using the shell](docs/usage.en.md) · [Formal verification](docs/formal-verification.en.md) · [Related work](docs/related-work.en.md)
+[Design](docs/design.en.md) · [Architecture layers](#xangios-architecture) · [Using the shell](docs/usage.en.md) · [App development](docs/app-development.en.md) · [Formal verification](docs/formal-verification.en.md) · [Related work](docs/related-work.en.md)
 
 ## An OS that rewrites itself
 
@@ -85,6 +115,10 @@ We booted a prototype of xangiOS in a virtual machine on a DGX Spark and ran a 3
 
 We ran the same tic-tac-toe binary, byte for byte, on Arm64 and RISC-V (RV32I) emulators. Each CPU architecture has its own SUBLEQ interpreter, so the program can stay the same.
 
+Our goal is to carry apps between devices without a rebuild. The [common player](tools/player/README.en.md) reads instructions and assets from one `.bin` file. Each device handles its own screen orientation and input hardware.
+
+Run `node start.mjs muse --app demo.bin` and type `/app` in the AI shell to [play with your current model](tools/host/player/README.en.md#model-control). Omit `muse` to play manually.
+
 We’re also considering [building our own CPU](docs/hardware.en.md#running-the-same-binary-on-a-custom-cpu).
 
 ## The AI-native languages xang and xan
@@ -113,4 +147,4 @@ In [our guide to formal verification](docs/formal-verification.en.md), we change
 
 ## License
 
-xangiOS is licensed under the [MIT License](LICENSE). The [Tab5 display initialization data adapted from Espressif](adapters/boards/tab5/NOTICE.md) is covered by the [Apache License 2.0](adapters/boards/tab5/LICENSE-esp.txt).
+xangiOS is licensed under the [MIT License](LICENSE). The [Espressif display initialization data used by the Tab5 BSP](adapters/boards/tab5/NOTICE.md) is covered by the [Apache License 2.0](adapters/boards/tab5/LICENSE-esp.txt).

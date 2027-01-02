@@ -111,7 +111,7 @@ export class Display {
     ram[96520] = offset;
     skin(ram, skinText);
     if (meta.samples) {
-      const art = read('adapters/boards/tab5/panel_art.bin');
+      const art = read('assets/panel_art.bin');
       if (art.length !== d.blank - d.art) throw Error('LCD atlas size');
       const lcd = ram.subarray(offset);
       lcd[1] = art.length;
@@ -181,7 +181,7 @@ export class Display {
     const offline = s.provider === 'none';
     ram[d.suggestions + 39] = +offline;
     putText(ram, d.suggestions + 216, d.modeLabels[1]);
-    putText(ram, d.suggestions + 232, offline ? 'AI なし    ' + (meta.samples ? '/panel' : '/apps') + ' でアプリ一覧' :
+    putText(ram, d.suggestions + 232, offline ? 'AI なし    ' + (meta.samples && !s.player ? '/panel' : '/apps') + ' でアプリ一覧' :
       providerNames[s.provider] ?? 'Codex');
     putText(ram, d.suggestions + 368, status ? d.completionStatus[status - 1] : '');
     for (const [i, suffix] of suggestions.entries()) {
@@ -192,7 +192,7 @@ export class Display {
     }
     putText(ram.subarray(0, d.preview + 641), d.preview, preedit);
     if (this.prompt === '/panel でサンプル一覧')
-      putText(ram, 66850, offline ? '例  /calc 80-12+3' : s.wide ? '何をしましょうか？' : this.prompt);
+      putText(ram, 66850, s.player?.catalog ? '/apps でアプリ一覧' : s.player ? '/app でアプリを開く' : offline ? '例  /calc 80-12+3' : s.wide ? '何をしましょうか？' : this.prompt);
     ram[64] = 0;
     if (!s.wide && s.app && !s.source) {
       // Reserve the chat keyboard and mode tabs even on a fresh page.

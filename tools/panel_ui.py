@@ -20,7 +20,7 @@ from tools.arcade import (
     ZERO,
     Program,
 )
-from tools.panel_apps import APPS, ORDER, cards
+from tools.panel_apps import ORDER, cards
 
 MODE, X, Y, STEP = range(18, 22)
 RECT = X
@@ -38,7 +38,7 @@ def constant(p, dst, value):
             p.sub(NEG, dst)
 
 
-def input_slot(order=ORDER, apps=APPS) -> bytes:
+def input_slot(order=ORDER) -> bytes:
     p = Program()
 
     def below(cell, limit, target):
@@ -103,11 +103,11 @@ def input_slot(order=ORDER, apps=APPS) -> bytes:
     below(X, 85, "cards")
     p.jump("end")
     p.label("cards")
-    for i, (y, height, _, _) in enumerate(cards(order, apps)):
+    for i, (y, height, _, _) in enumerate(cards(order)):
         below(Y, y, "end")
         below(Y, y + height, f"game{i}")
     p.jump("end")
-    for i, (_, _, mode, _) in enumerate(cards(order, apps)):
+    for i, (_, _, mode, _) in enumerate(cards(order)):
         p.label(f"game{i}")
         p.set(MODE, mode)
         p.jump("reset")
@@ -391,13 +391,13 @@ def sky():
     return c
 
 
-def menu(order=ORDER, apps=APPS):
+def menu(order=ORDER):
     c = sky()
     c.text(45, 4, "P O C K E T", MINT)
     for y, color in ((16, RED), (14, GOLD), (13, WHITE)):
         c.text(45, y, "ARCADE", color, 3)
     c.text(45, 35, "TAP TO PLAY", LILAC)
-    for y, height, _, app in cards(order, apps):
+    for y, height, _, app in cards(order):
         color = {"lights": GOLD, "lines": MINT, "rise": PINK}.get(app.name, LILAC)
         c.key(5, y, 80, height, EDGE, INK)
         if height == 27:
@@ -432,7 +432,9 @@ def menu(order=ORDER, apps=APPS):
     return c
 
 
-def atlas(order=ORDER, apps=APPS):
+def atlas(order=ORDER):
+    from samples.tools.calc_ui import add_rectangles
+
     ids, offsets = {}, {}
     data = bytearray(512 + 256 * 8)
     for i, rgb in enumerate(COLORS):
@@ -462,7 +464,7 @@ def atlas(order=ORDER, apps=APPS):
         c.text(29, 16, hint, LILAC)
         add(title, 16, 5, c)
 
-    home = menu(order, apps)
+    home = menu(order)
     # The stored view emits four card IDs. Crop the background for unused IDs.
     for name, x, y, w, h in [("logo", 10, 4, 70, 36)] + [
         (f"card{i}", 5, y, 80, h) for i, (y, h, _, _) in enumerate(cards())
@@ -548,10 +550,7 @@ def atlas(order=ORDER, apps=APPS):
         c.key(x, 0, 38, 23, color, shade)
         c.text(x + 19, 5, word, INK, 2)
     add("choices", 5, 98, c)
-    if "calc" in order:
-        from tools.calc_ui import add_rectangles
-
-        add_rectangles(add)
+    add_rectangles(add)
     if len(data) > 58400:
         raise ValueError("panel atlas too large")
     return ids, bytes(data)

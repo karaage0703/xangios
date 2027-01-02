@@ -12,7 +12,7 @@ Every time the AI adds a button, **do you have to tap all the way around its edg
 
 ## The answer should be 42
 
-Let's try an experiment you can reproduce with the [Tab5 calculator](subleq-os.en.md#running-the-calculator). We copied the binary that handles taps and deliberately changed **one byte**.
+Let's try an experiment you can reproduce with the [sample shell calculator](subleq-os.en.md#running-the-calculator). We copied the binary that handles taps and deliberately changed **one byte**.
 
 Try entering `12 + 30`. After `12 + 3`, tap the far right edge of the zero key.
 

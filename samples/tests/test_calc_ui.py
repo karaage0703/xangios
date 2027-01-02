@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 from struct import Struct, iter_unpack, unpack_from
 
-from tools import calc_ui, panel_ui
+from samples.tools import calc_ui
+from tools import panel_ui
 from tools.host.emulate import Loop
 from tools.host.reference import run
 

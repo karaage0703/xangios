@@ -1,20 +1,17 @@
-"""Run the bytes from both images with only firmware calls or EP1 registers mocked."""
+"""Run the bytes from the UNO Q image with only firmware calls mocked."""
 
 import subprocess
 import sys
 import tempfile
 import unittest
-from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 from struct import pack, unpack_from
 
 import unicorn as u
 from unicorn import arm64_const as arm
-from unicorn import riscv_const as rv
 
-from tools import line_io, raw_tab5
-from tools.host.emulate import Loop
+from tools import line_io, program_table
 from tools.raw import BOARDS, ROOT, build
 
 KEYS = b"\x00/1z14:2539\xff01235468790142576#"
@@ -47,21 +44,17 @@ XX.OOOX..O
 ERROR = (1 << 63) + 7
 
 
-def observe(vm, entry, slots, cpu, trace):
-    loop = (ROOT / f"adapters/arch/{cpu}/loop.bin").read_bytes()
+def observe(vm, entry, slots, trace):
+    loop = (ROOT / "adapters/arch/arm64/loop.bin").read_bytes()
     at = entry + bytes(vm.mem_read(entry, slots - entry)).index(loop)
 
     def capture(cpu_vm, pc, size, user):
-        if cpu == "rv32i":
-            src = cpu_vm.reg_read(rv.UC_RISCV_REG_A0)
-            ram = cpu_vm.reg_read(rv.UC_RISCV_REG_A1)
-        else:
-            src = cpu_vm.reg_read(arm.UC_ARM64_REG_X8) - 4
-            ram = cpu_vm.reg_read(arm.UC_ARM64_REG_X10)
+        src = cpu_vm.reg_read(arm.UC_ARM64_REG_X8) - 4
+        ram = cpu_vm.reg_read(arm.UC_ARM64_REG_X10)
         slot, offset = divmod(src - slots, 4096)
         if offset or not 0 <= slot < 3:
             raise ValueError("bad slot pointer")
-        if slot != 2:  # port-specific calls and delays differ between boards
+        if slot != 2:
             trace.append((slot, unpack_from("<24i", cpu_vm.mem_read(ram, 96))))
 
     vm.hook_add(u.UC_HOOK_CODE, capture, begin=at, end=at)
@@ -72,23 +65,19 @@ class Raw(unittest.TestCase):
         self.assertEqual(
             (ROOT / "samples/apps/lines_io.bin").read_bytes(), line_io.view()
         )
-        self.assertEqual((BOARDS / "tab5/entry.bin").read_bytes(), raw_tab5.entry())
-        for board in ("tab5", "uno-q"):
-            port = (BOARDS / board / "port.bin").read_bytes()
-            self.assertEqual(port, line_io.driver(board))
-            data = build(board)
-            for name in ("samples/apps/lines", "samples/apps/lines_io"):
-                self.assertEqual(data.count((ROOT / f"{name}.bin").read_bytes()), 1)
-            self.assertEqual(data.count(port), 1)
-            self.assertEqual(data.count((BOARDS / board / "entry.bin").read_bytes()), 1)
-        data = build("tab5")
-        self.assertEqual(data[:2], b"\xe9\x01")
-        self.assertEqual(data[12:14], b"\x12\x00")
-        self.assertEqual(sha256(data[:-32]).digest(), data[-32:])
-        checksum = 0xEF
-        for value in data[32:-33]:
-            checksum ^= value
-        self.assertEqual(checksum, data[-33])
+        target = BOARDS / "uno-q"
+        port = (target / "port.bin").read_bytes()
+        self.assertEqual(port, line_io.driver("uno-q"))
+        data = build("uno-q")
+        for name in ("samples/apps/lines", "samples/apps/lines_io"):
+            self.assertEqual(data.count((ROOT / f"{name}.bin").read_bytes()), 1)
+        self.assertEqual(data.count(port), 1)
+        self.assertEqual(data.count((target / "entry.bin").read_bytes()), 1)
+
+    def test_unsupported_board(self):
+        for make in (build, line_io.driver):
+            with self.assertRaises(ValueError):
+                make("tab5")
 
     def test_binary_inputs_only(self):
         # No compiler, SDK, assembler, debug sources or slot generators.
@@ -97,13 +86,10 @@ class Raw(unittest.TestCase):
             for path in (
                 "tools/raw.py",
                 "tools/raw_efi.py",
-                "tools/raw_tab5.py",
                 "samples/apps/lines.bin",
                 "samples/apps/lines_io.bin",
                 "adapters/boards/uno-q/entry.bin",
                 "adapters/boards/uno-q/port.bin",
-                "adapters/boards/tab5/entry.bin",
-                "adapters/boards/tab5/port.bin",
             ):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 copyfile(ROOT / path, root / path)
@@ -116,72 +102,8 @@ class Raw(unittest.TestCase):
             out = root / "out"
             self.assertEqual(
                 {p.name: p.read_bytes() for p in out.iterdir()},
-                {"BOOTAA64.EFI": build("uno-q"), "tab5-ram.bin": build("tab5")},
+                {"BOOTAA64.EFI": build("uno-q")},
             )
-
-    def test_usb_direction(self):
-        port = Loop("rv32i", (BOARDS / "tab5/port.bin").read_bytes())
-        for status in range(8):
-            for tx in (0, ord("X")):
-                cells = [0, -1, 1] + [0] * 21
-                cells[18:21] = [6, status, tx]
-                result = unpack_from("<24i", port.execute(pack("<24i", *cells)))
-                ready = status & (2 if tx else 4)
-                expected = (4 if tx else 3) if ready else 6
-                self.assertEqual(result[18:21], (expected, status, tx))
-
-    def tab5(self, patch=None):
-        image = build("tab5")
-        entry = unpack_from("<I", image, 4)[0]
-        start, length = unpack_from("<II", image, 24)
-        self.assertEqual((entry, start), (0x4FF00000, 0x4FF00000))
-        vm = u.Uc(u.UC_ARCH_RISCV, u.UC_MODE_RISCV32)
-        vm.mem_map(start, (length + 4095) & -4096)
-        vm.mem_write(start, image[32 : 32 + length])
-        slots = start + length - 3 * 4096
-        trace, keys, output = [], bytearray(KEYS), bytearray()
-        observe(vm, entry, slots, "rv32i", trace)
-        if patch:
-            vm.mem_write(slots + patch[0], patch[1])
-        # Alternate busy and ready. A byte appears on the wire only at WR_DONE.
-        ready, pending = True, None
-
-        def read(vm, offset, size, user):
-            nonlocal ready
-            self.assertEqual(size, 4)
-            if offset == 4:
-                ready = not ready
-                return 6 if ready else 1
-            self.assertEqual(offset, 0)
-            self.assertTrue(ready)
-            self.assertIsNone(pending)
-            return keys.pop(0)
-
-        def write(vm, offset, size, value, user):
-            nonlocal pending
-            self.assertEqual(size, 4)
-            self.assertTrue(ready)
-            if offset == 0:
-                self.assertIsNone(pending)
-                pending = value
-            else:
-                self.assertEqual((offset, value), (4, 1))
-                output.append(pending)
-                pending = None
-
-        vm.mmio_map(0x500D2000, 4096, read, None, write, None)
-        stop = start + image[32 : 32 + 512].index(pack("<I", 0x63))
-        if patch:
-            with self.assertRaises(u.UcError):
-                vm.emu_start(entry, stop, count=100_000)
-            self.assertFalse(output)
-        else:
-            vm.emu_start(entry, stop, count=15_000_000)
-            self.assertEqual(vm.reg_read(rv.UC_RISCV_REG_PC), stop)
-            self.assertFalse(keys)
-            self.assertIsNone(pending)
-            self.assertEqual(output, FRAMES)
-        return trace
 
     def arm64(self, patch=None, fail=None):
         image = build("uno-q")
@@ -191,7 +113,7 @@ class Raw(unittest.TestCase):
         vm.mem_write(start, image[512:])
         slots = start + len((BOARDS / "uno-q/entry.bin").read_bytes())
         trace, keys, output = [], bytearray(KEYS), bytearray()
-        observe(vm, start, slots, "arm64", trace)
+        observe(vm, start, slots, trace)
         if patch:
             vm.mem_write(slots + patch[0], patch[1])
         for offset, ptr in [
@@ -244,10 +166,37 @@ class Raw(unittest.TestCase):
         return trace
 
     def test_session(self):
-        tab, uno = self.tab5(), self.arm64()
-        self.assertEqual(tab[0], (0, (0, -1, 1) + (0,) * 21))
-        self.assertEqual(tab[1][0], 1)
-        self.assertEqual(tab, uno)  # all 24 cells at every shared slot
+        # Compare every game and view call with the portable SUBLEQ loop.
+        slots = [
+            ROOT / "samples/apps/lines.bin",
+            ROOT / "samples/apps/lines_io.bin",
+            BOARDS / "uno-q/port.bin",
+        ]
+        programs = program_table.build(
+            [program_table.body(p.read_bytes()) for p in slots]
+        )
+        cells = [0, -1, 1] + [0] * 21
+        expected = []
+        keys = iter(KEYS)
+        ready = True
+        op = line_io.GAME
+        for _ in range(4096):
+            if op == line_io.STOP:
+                break
+            if op == line_io.READ:
+                ready = not ready
+                cells[line_io.RX] = next(keys) if ready else -1
+                op = line_io.PORT
+            elif op == line_io.WRITE:
+                cells[line_io.RX] = 1  # OutputString succeeded.
+                op = line_io.PORT
+            if op != line_io.PORT:
+                expected.append((op, tuple(cells)))
+            cells = program_table.run(programs, op, cells)
+            op = line_io.VIEW if op == line_io.GAME else cells[line_io.OP]
+        else:
+            self.fail("reference game did not stop")
+        self.assertEqual(self.arm64(), expected)
 
     def test_reject_before_first_frame(self):
         for offset, data in [
@@ -263,7 +212,6 @@ class Raw(unittest.TestCase):
             ),
         ]:
             with self.subTest(offset=offset):
-                self.tab5((offset, data))
                 self.arm64((offset, data))
 
     def test_firmware_errors(self):

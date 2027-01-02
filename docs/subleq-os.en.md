@@ -10,7 +10,7 @@ To pass, the device must boot directly from firmware and handle input, inference
 
 ## Standard startup check
 
-On the Arm64 builds for UEFI and QEMU virt and the ESP-IDF build for Tab5, [`xos_start`](../adapters/arch/table.c) runs the [6 instructions in the startup check](../tools/programs.S). This is the only program in the XSQT table. If the first 3 cells change from (3, 5, 1) to (4, −1, 0), the check confirms that execution falls through on a positive result, branches on a negative or zero result, and correctly subtracts a negative number. This checks the executor at startup. Verifying that the product meets the standalone boot criteria above requires a separate test.
+On the Arm64 builds for UEFI and QEMU virt and the Tab5 board test builds, [`xos_start`](../adapters/arch/table.c) runs the [6 instructions in the startup check](../tools/programs.S). This is the only program in the XSQT table. If the first 3 cells change from (3, 5, 1) to (4, −1, 0), the check confirms that execution falls through on a positive result, branches on a negative or zero result, and correctly subtracts a negative number. This checks the executor at startup. Verifying that the product meets the standalone boot criteria above requires a separate test.
 
 The [development shell (Japanese)](../tools/host/shell/README.md) checks that it can distinguish ordinary input from `/undo`. You can optionally include the [samples](../samples/README.en.md). No boot path requires a summary of the task list.
 
@@ -47,11 +47,11 @@ The program number identifies the entry that gives the offset and length of an i
 2. Starting with program 0, each entry records the byte offset from the start of the table and the length, using 4 bytes for each. The length is `4 + 6 × N` bytes, including the instruction count and excluding trailing padding.
 3. The instruction sequences follow the entries immediately, in program number order. Pad each sequence with zeros to the next 4-byte boundary, including the last sequence. Input files need only contain the instruction count and the instructions. For legacy 4 KiB files, the tool verifies and strips the trailing zero padding.
 
-The [code shared by both CPUs](../adapters/arch/table.c) checks every entry and instruction within the capacity specified by the caller. Before execution, it rejects offsets or lengths that disagree with the actual layout, truncated instructions, overlaps, extra data, and unknown versions. The [Tab5 LCD build](../tools/panel_entry.py) performs the same checks in RV32I at startup.
+The [code shared by both CPUs](../adapters/arch/table.c) checks every entry and instruction within the capacity specified by the caller. Before execution, it rejects offsets or lengths that disagree with the actual layout, truncated instructions, overlaps, extra data, and unknown versions.
 
 A single program takes at most N steps. When calculating the upper bound for a sequence of component calls, include the number of returns to the caller.
 
-The [legacy standalone tic-tac-toe image](../tools/raw.py), the [QEMU boot page](../tools/host/probe.py) that checks a single program, and the 3 games used for ESP-IDF testing still use the original fixed-length format.
+The [standalone UNO Q tic-tac-toe image](../tools/raw.py), the [QEMU boot page](../tools/host/probe.py) that checks a single program, and the 3 games used for ESP-IDF testing still use the original fixed-length format.
 
 See [Instruction tables and memory for inference (Japanese)](../tools/host/inference/README.md#推論の命令表とメモリ) for how inference combines XSQT with I/O connections.
 
@@ -78,6 +78,10 @@ To combine controllers, pass the parent’s instruction table and an array of ch
 
 Each child initializes its 24 cells and treats the first word of its assigned range as word 0. A positive request from a child calls a component in its own table. The child cannot access the parent’s array. When the child commits, the parent resumes. If the child fails, the parent stops immediately. The parent counts each child invocation as one call toward its limit. The child’s limit applies separately to each invocation. The routine never copies or rolls back the entire working area.
 
+The development shell calls `xos_app_work` with an additional aggregate limit on words requested by copy operations across the parent and its children. Pass NULL and count 0 when there are no children. The routine checks the remaining allowance before each copy and returns 8 on overflow. It returns 7 on exhaustion of the parent call limit, or the negative one-based child number on exhaustion of a child limit. The existing transfer routines still return 7 in both cases.
+
+Portable packages use `xos_module_work` with a single controller table, isolated working cells and a two-word array holding remaining transfers and copy words. Keep the array separate from the table and working cells. Only a successful return updates the remaining allowances. Discard the working cells on failure.
+
 The [controller](../tools/xang/pipeline.py) uses this mechanism to call the stages of display processing and Japanese text conversion. For the display, `event.bin` calls the xang app, prepares colors and glyphs, and invokes the renderer in that order. The 104 committed words and the visible screen are outside the range accessible to each stage. New values are copied only after all 3 stages succeed. See the [instructions for running the controller](../tools/README.en.md#check-a-controller-and-its-display), [transfer tests for both CPUs](../tests/test_transfer_cpu.py), and [tests for rejected rendering operations](../tests/test_xang_native.py).
 
 ### Local communication timing and I/O
@@ -101,7 +105,7 @@ The [Linux I/O implementation](../tools/host/peer_socket.c) uses local sockets a
 
 ## Calling the samples
 
-The [Tab5 LCD sample startup routine](../tools/panel_entry.py) validates the instruction table and displays the menu. On each tap, it selects input, computation, and rendering components from the [registry](../tools/panel.py). The configuration with 3 games uses 9 SUBLEQ programs. Adding the calculator brings the total to 12.
+The [PC sample shell](../samples/README.en.md) provides three games and a calculator. The [Tab5 sample](../adapters/boards/tab5/README.md#pocket-arcade) provides the three games.
 
 ### Running the games
 
@@ -111,11 +115,21 @@ The [generator](../tools/arcade.py) produces an instruction sequence with only f
 
 ### Running the calculator
 
-Opening **CALC** from the Tab5 menu initializes the calculator with key 0 (all clear). On each subsequent tap, the [input component](../samples/apps/calc_input.bin) converts logical coordinates to a key, the [calculator core](../samples/apps/calc.bin) determines the next state, and the [display component](../samples/apps/calc_view.bin) returns rectangle IDs in the order needed to draw digits and signs. Taps in the margins have no effect. HOME returns to the menu. Calculations require neither inference nor communication with a PC.
+Opening **CALC** in the [sample shell](../samples/README.en.md) initializes the calculator with key 0 (all clear). On each subsequent tap, the [input component](../samples/apps/calc_input.bin) converts logical coordinates to a key, the [calculator core](../samples/apps/calc.bin) determines the next state, and the [display component](../samples/apps/calc_view.bin) returns rectangle IDs in the order needed to draw digits and signs. Taps in the margins have no effect. HOME returns to the menu. Calculations run locally without inference.
 
 - Cells 0–2 hold 0, −1, and 1 respectively. Cell 3 holds 0 for all clear, the digit’s value plus 1 for a digit, or 11, 12, and 13 for addition, subtraction, and equals respectively. An invalid position returns −1 and skips the call to the core.
 - Cell 5 holds the displayed value, cell 6 the saved left operand, and cell 7 the operation (0 for none, 1 for addition, 2 for subtraction). Cell 8 indicates the state (0 for entering digits, 1 immediately after an operator, 2 for a result, 3 for an out-of-range value). Cells 9–12 are scratch space. Cell 18 holds the app number. Cells 19–21 are used for coordinates, rectangle IDs, and drawing steps.
 - Integers range from −999 to 999. Subtraction can produce negative numbers. The calculator evaluates operations from left to right and uses the last of consecutive operators. `8 − 3 = =` leaves the display at 5. Pressing equals immediately after an operator returns the left operand unchanged. An out-of-range result displays ERROR. Press a digit or AC to start over.
+
+## Development player image
+
+The builder writes XAZ4 for all [cross-platform player](../tools/player/README.en.md) apps. The four ASCII bytes XAZ4 are followed by three little-endian 32-bit words for expanded size (up to 1 GiB), width and height. The supported dimensions are 1280×720 and 720×1280.
+
+Split XAR2 into 64 KiB pages. The little-endian word at byte 16 gives the distance in bytes from the start of XAR2 through padded JSON and optional SFX1. It is word aligned and at most 5 MiB. Round expanded size up to a page count N. At byte 20, N+1 little-endian words give absolute file offsets of each page and the final end. The first equals 20+4×(N+1) and the last equals file length. Each page is an independent zlib stream of at most 65,600 compressed bytes. Each expands to 65,536 bytes except for a possible shorter final page. XSQT modules can cross pages without changing their contents.
+
+The payload uses little-endian 32-bit words and byte offsets from its start. XAR2, total size, 16384 cells and module count M precede M+1 module offsets including the end, the maximum asset ID and one row of width, height, pivot X, pivot Y and offset per ID starting at 1. Next come a UTF-8 JSON byte count in the low 31 bits of a word, JSON with ui and labels padded with zeros to a word boundary, asset data and XSQT modules. Images use one 0xRRGGBB word per pixel with 0xffffffff for transparency. Zero-width assets store text with the word count in the height field. Positive values reference glyph IDs and −1 through −3 select decimal arguments.
+
+Only when the high bit of the JSON length is set, insert a sound bank between the padded JSON and asset data. Write ASCII SFX1 and a one-word clip count (1–32). Each clip starts with a one-word sample count (1–48,000), then 16 kHz mono signed 16-bit little-endian PCM. Pad odd sample counts with two zero bytes. Asset offsets include the bank.
 
 ## Where to make changes when adding instructions or features
 

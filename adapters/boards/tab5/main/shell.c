@@ -11,7 +11,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include <stdio.h>
+#include <stdatomic.h>
+#include "freertos/queue.h"
 #include <string.h>
+#ifdef XANG_SHELL
+#include "tools/tab5/player/main/assist.h"
+#endif
 
 extern const unsigned char layout_start[], layout_end[];
 enum { W=400, H=740, LCD_W=1280, LCD_H=720, LIMIT=640000 };
@@ -21,8 +26,19 @@ static lv_obj_t *canvas, *status, *keys, *line, *dock;
 static lv_point_t press;
 static xos_cell ram[40];
 static int sequence;
-static bool connected;
+static bool connected, playing;
 static int64_t seen;
+#ifdef XANG_SHELL
+#define SHELL_TITLE "xangiOS  /  AI Shell"
+static atomic_uint picker_due;
+
+static bool online(void)
+{
+    return seen && esp_timer_get_time() - seen <= 9000000;
+}
+#else
+#define SHELL_TITLE "xangiOS   /   Muse"
+#endif
 
 static void send_event(const char *type, int a, int b, int c)
 {
@@ -65,8 +81,8 @@ static void key(bool online, uint8_t mod, uint8_t usage)
     if (!usage) {
         connected = online;
         lv_label_set_text(keys, online ? "TAB5 KEYBOARD" : "NO KEYBOARD");
-        send_event("kbd", online, 0, 0);
-    } else if (!(mod & 0xcc)) {
+        if (!playing) send_event("kbd", online, 0, 0);
+    } else if (!playing && !(mod & 0xcc)) {
         bool shift = mod & 0x22;
         int c = 0;
         if (usage >= 4 && usage <= 29) c = (shift ? 'A' : 'a') + usage - 4;
@@ -85,6 +101,7 @@ static void key(bool online, uint8_t mod, uint8_t usage)
 
 static void touch(lv_event_t *event)
 {
+    if (playing) return;
     lv_point_t p;
     lv_indev_get_point(lv_indev_active(), &p);
     if (lv_event_get_code(event) == LV_EVENT_PRESSED) { press = p; return; }
@@ -106,11 +123,30 @@ static lv_obj_t *label(const char *text, int x, int y)
 
 static void heartbeat(lv_timer_t *t)
 {
+    if (playing) return;
     send_event("alive", sequence, connected, 0);
     if (esp_timer_get_time() - seen > 9000000) lv_label_set_text(status, "USB   /   waiting");
 }
 
+#ifdef XANG_SHELL
+static void play_clicked(lv_event_t *event)
+{
+    (void)event;
+    if (playing || picker_due) return;
+    // A recently unplugged PC can still look online. Keep local apps usable
+    // even if the bridge never replies. Zero is reserved for no request.
+    bool linked = online();
+    unsigned due = (unsigned)(esp_timer_get_time() / 1000) + (linked ? 2000 : 0);
+    picker_due = due ? due : 1;
+    if (linked) send_event("local", 0, 0, 0);
+}
+#endif
+
+#ifdef XANG_SHELL
+void shell_setup(void)
+#else
 static void setup(void)
+#endif
 {
     bsp_display_rotate(lv_display_get_default(), LV_DISPLAY_ROTATION_90);
     lv_obj_t *screen = lv_screen_active();
@@ -136,6 +172,16 @@ static void setup(void)
     label("Tab   Next      Enter   Apply / Send      Esc   Cancel", 25, 610);
     label("Ctrl+J  AI / IME     Ctrl+L  Kana / ABC     Ctrl+S  Swap", 25, 645);
     label("Draft only      Ctrl+D   DOS style      Ctrl+U   /undo", 25, 680);
+#ifdef XANG_SHELL
+    lv_obj_t *button = lv_button_create(dock);
+    lv_obj_set_pos(button, 26, 94);
+    lv_obj_set_size(button, 196, 62);
+    lv_obj_set_style_bg_color(button, lv_color_hex(0x126357), 0);
+    lv_obj_add_event_cb(button, play_clicked, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *caption = lv_label_create(button);
+    lv_label_set_text(caption, "Apps");
+    lv_obj_center(caption);
+#endif
     lv_timer_create(heartbeat, 2000, NULL);
 }
 
@@ -170,7 +216,11 @@ static bool render(int id, int top, int pending)
     lv_color_t ink = lv_color_hex(dark ? 0x92daca : 0x244248);
     lv_obj_set_style_text_color(lv_screen_active(), ink, 0);
     lv_obj_set_style_bg_color(line, ink, 0);
-    lv_label_set_text(status, pending ? "Muse   /   working" : "xangiOS   /   Muse");
+#ifdef XANG_SHELL
+    lv_label_set_text(status, SHELL_TITLE);
+#else
+    lv_label_set_text(status, pending ? "Muse   /   working" : SHELL_TITLE);
+#endif
     lv_obj_invalidate(canvas);
     sequence = id;
     seen = esp_timer_get_time();
@@ -195,15 +245,44 @@ static void reader(void *arg)
     for (;;) {
         size_t i = 0;
         char c;
+#ifdef XANG_SHELL
+        unsigned due = picker_due;
+        if (due && (int32_t)((unsigned)(esp_timer_get_time() / 1000) - due) >= 0) return;
+        if (usb_serial_jtag_read_bytes(&c, 1, pdMS_TO_TICKS(80)) != 1) continue;
+        bool valid = true;
+        while (c != '\n') {
+            if (!c || i == sizeof buf-1) valid = false;
+            else buf[i++] = c;
+            if (!receive(&c, 1)) { valid = false; break; }
+        }
+        if (!valid) continue;
+#else
         while (receive(&c, 1) && c != '\n') {
             if (i < sizeof buf-1) buf[i++] = c;
         }
+#endif
         buf[i] = 0;
+#ifdef XANG_SHELL
+        if (!strcmp(buf, "XAL1")) {
+            if (!picker_due) continue;
+            return;
+        }
+        if (!strncmp(buf, "XO1 ", 4)) {
+            if (picker_due) continue;
+            if (!app_name(buf + 4)) { send_event("app", -1, 0, 0); continue; }
+            strcpy(arg, buf + 4);
+            return;
+        }
+#endif
         int id, size, top, pending;
         if (!strcmp(buf, "PING")) {
             if (bsp_display_lock(1000)) {
+#ifdef XANG_SHELL
+                if (!online())
+#else
                 if (sequence && esp_timer_get_time() - seen > 9000000)
-                    lv_label_set_text(status, "xangiOS   /   Muse");
+#endif
+                    lv_label_set_text(status, SHELL_TITLE);
                 seen = esp_timer_get_time();
                 bsp_display_unlock();
             }
@@ -222,15 +301,45 @@ static void reader(void *arg)
     }
 }
 
+#ifdef XANG_SHELL
+// The player's main task owns RX in both modes. No competing reader task.
+void shell_prepare(void)
+{
+#else
 void shell_start(void)
 {
     usb_serial_jtag_driver_config_t usb = {.tx_buffer_size=4096,.rx_buffer_size=32768};
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+#endif
     source = heap_caps_calloc(W*H,2,MALLOC_CAP_SPIRAM);
     surface = heap_caps_calloc(LCD_W*LCD_H,2,MALLOC_CAP_SPIRAM);
     compressed = heap_caps_malloc(LIMIT,MALLOC_CAP_SPIRAM);
     ESP_ERROR_CHECK(source && surface && compressed ? ESP_OK : ESP_ERR_NO_MEM);
+#ifdef XANG_SHELL
+}
+
+void shell_wait(char *name)
+{
+    if (playing) {
+        ESP_ERROR_CHECK(bsp_display_lock(0) ? ESP_OK : ESP_FAIL);
+        playing = false;
+        seen = 0;
+        lv_label_set_text(status, "USB   /   waiting");
+        send_event("app", 0, 0, 0);
+        heartbeat(NULL);
+        bsp_display_unlock();
+    } else tab5_keys_start(key);
+    *name = 0;
+    reader(name);
+    ESP_ERROR_CHECK(bsp_display_lock(0) ? ESP_OK : ESP_FAIL);
+    playing = true;
+    picker_due = 0;
+    send_event("app", 1, 0, 0);
+    bsp_display_unlock();
+}
+#else
     touch_start(setup);
     tab5_keys_start(key);
     ESP_ERROR_CHECK(xTaskCreate(reader,"shell_usb",32768,NULL,4,NULL)==pdPASS ? ESP_OK : ESP_FAIL);
 }
+#endif

@@ -135,7 +135,7 @@ function loadAliases(volume) {
 }
 
 export class Guest {
-  constructor(exchange, overlay) {
+  constructor(exchange, overlay, program) {
     checkImages();
     const volume = isPortable ? overlay ?? {} : undefined;
     this.exchange = exchange;
@@ -148,7 +148,7 @@ export class Guest {
       // The installed programs are fixed for the lifetime of this revision.
       if (!meta.samples) this.session.appList = this.apps.list();
     }
-    if (volume?.[appFile]) this.session.app = this.app = new App(volume[appFile]);
+    if (volume?.[appFile]) this.session.app = this.app = new App(volume[appFile], null, program);
     this.t = this.session.console;
     this.t.extension = (query) => this.command(query);
     this.t.isCommand = (query) => this.appCommand(query) || this.commandPort(query)[27] !== 0;
@@ -180,12 +180,35 @@ export class Guest {
     return run('command', memory);
   }
 
+  playerCommand(query) {
+    return this.player && ((this.player.catalog && query.startsWith('/apps ')) || query === '/apps' || /^\/app(?:\s|$)/.test(query));
+  }
+
   appCommand(query) {
+    if (this.playerCommand(query)) return true;
     return this.apps ? /^\/app(?:s| [0-9]+)?$/.test(query) : this.app && query === '/app';
   }
 
   command(query) {
     const t = this.t;
+    if (this.playerCommand(query)) {
+      if (this.player.catalog) {
+        this.selection = query;
+        return true;
+      }
+      const { title, slug } = this.player;
+      const args = query === '/apps' ? '' : query.slice('/app'.length).trim();
+      const [name] = args.split(/\s/, 1);
+      if (query === '/apps' || (name && name !== slug)) {
+        const hint = name ? '該当するアプリがありません。\n' : '';
+        message(t, query, hint + '/app ' + slug + '  ' + title +
+          '\n/app で起動・再開\n/app ' + slug + ' の後にAIへの指示も書けます。\n/panel でサンプル一覧');
+      } else {
+        this.launch = args.slice(name.length).trim();
+        message(t, query, title + ' を開きました。/app で再開できます。');
+      }
+      return true;
+    }
     if (this.appCommand(query)) {
       const selected = query === '/app' ? this.app : this.apps.entries.get(Number(query.slice(5)));
       this.session.source = null;
@@ -231,8 +254,13 @@ export class Guest {
 
   async boot(data) {
     if (this.apps) this.session.app = this.app = this.apps.latest(data.records);
+    if (data.agent && isPortable && this.app && data.provider === 'none') {
+      const { AppAgent } = await import('./app-agent.mjs');
+      this.agent = new AppAgent(this);
+    }
     this.t.ai = data.provider !== 'none';
     this.session.provider = data.provider;
+    this.player = this.session.player = data.player;
     this.session.wide = data.wide === true;
     this.t.skipEmpty = data.provider === 'muse-cloud';
     this.version = version(data.records, data.command);
@@ -267,6 +295,7 @@ export class Guest {
           break;
         }
         case 3:
+          if (data.initialApps) message(this.t, '/apps', data.initialApps);
           output = await this.frame(['draw']);
           break;
         case 4:
@@ -353,11 +382,26 @@ export class Guest {
     }
   }
 
+  async select(query) {
+    const reply = await this.exchange({ op: 'catalog', query });
+    if (reply.message) {
+      message(this.t, query, reply.message);
+      this.session.scroll = 0;
+    }
+    return reply.goal;
+  }
+
   async frame(event) {
+    if (event[0] === 'agent' && this.agent) return this.agent.run(event[1]);
     const s = this.session,
       t = this.t;
     if ((event[0] === 'draw' || event[0] === 'poll') && event.length === 2)
       s.wide = event[1];
+    if (event[0] === 'play' && this.player && !t.pending) {
+      if (!this.player.catalog) return { ...this.paint(), launch: '' };
+      const launch = await this.select(event[1] ?? '/apps');
+      return { ...this.paint(), launch };
+    }
     if (event[0] === 'wheel' && event[2] === 'right') {
       if (s.source) s.source.scroll -= event[1];
       return this.paint();
@@ -453,11 +497,15 @@ export class Guest {
       default:
         return { op: 'invalid' };
     }
+    if (this.selection) {
+      this.launch = await this.select(this.selection);
+      this.selection = undefined;
+    }
     // Only chat (0) and rewrite (1) need inference. Keep undo and factory local.
     if (s.provider === 'none' && t.pending && (this.local === 0 || this.local === 1)) {
       this.local = 0;
       message(t, t.pending.今回, 'AI なしで動作中です。' +
-        (meta.samples ? '/panel' : '/apps') + ' でアプリ一覧を開けます。');
+        (meta.samples && !s.player ? '/panel' : '/apps') + ' でアプリ一覧を開けます。');
     }
     if (before !== t.state || (hadHistory && !t.history[26])) {
       s.source = null;
@@ -465,6 +513,10 @@ export class Guest {
     }
     if (reg[35]) update(7);
     const frame = this.paint();
+    if (this.launch !== undefined) {
+      frame.launch = this.launch;
+      this.launch = undefined;
+    }
     if (hadHistory && !t.history[26]) frame.resetChat = true;
     return frame;
   }
@@ -472,9 +524,12 @@ export class Guest {
   appEvent(...args) {
     try {
       this.app.event(...args);
-    } catch {
+    } catch (error) {
       this.session.app = null;
-      this.t.error = 'アプリを停止しました。/undo で戻せます。';
+      this.t.error = error.message.startsWith('アプリの') ? cut(error.message, 60) :
+        this.session.provider === 'none'
+        ? 'アプリを停止しました。/app で直前の状態に戻れます。'
+        : 'アプリを停止しました。/undo で戻せます。';
     }
   }
 
@@ -500,7 +555,7 @@ export class Guest {
       op: 'frame',
       prediction: t.matches(input) ? null : input,
       tick: !t.pending && !s.source && !!s.app?.ticking,
-      state: s.app && !s.source ? { app: 'custom', score: s.app.score } : t.snapshot(),
+      state: s.app && !s.source ? { app: 'custom', score: s.app.score, ...this.agent?.snapshot() } : t.snapshot(),
       image: image.toString('base64'),
       pending: t.pending !== null,
       rect: s.input_rect,
@@ -520,10 +575,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     return item.done ? null : JSON.parse(item.value);
   }
   const boot = await receive();
+  const program = isPortable && boot.bundle
+    ? new (await import('./program.mjs')).Program(boot.bundle) : undefined;
   const guest = new Guest(async (data) => {
     send(data);
     return receive();
-  }, boot.overlay);
+  }, boot.overlay, program);
   send(await guest.boot(boot));
   for (;;) {
     const event = await receive();

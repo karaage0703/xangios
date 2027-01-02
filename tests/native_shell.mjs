@@ -19,7 +19,7 @@ const read = (name) => fs.readFileSync(path.join(tree, 'os', name));
 const programs = Object.keys(JSON.parse(read('programs.json')));
 assert(!fs.readdirSync(tree, { recursive: true }).some((s) => /\.py[co]?$/.test(s)));
 assert.equal(programs.includes('t_dispatch'), samples);
-assert.equal(fs.existsSync(path.join(tree, 'adapters/boards/tab5/panel_art.bin')), samples);
+assert.equal(fs.existsSync(path.join(tree, 'assets/panel_art.bin')), samples);
 assert.deepEqual(
   fs.readdirSync(path.join(tree, 'apps')).sort(),
   samples

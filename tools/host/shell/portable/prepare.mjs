@@ -24,7 +24,7 @@ function expandFont() {
   return result;
 }
 
-export async function prepare(lab) {
+export async function prepare(lab, { quiet = false, bundle, check = false } = {}) {
   const tree = join(lab, 'tree'), rom = join(lab, 'rom');
   const shell = join(tree, 'tools/host/shell');
   const external = join(tree, 'tools/host/external');
@@ -36,12 +36,16 @@ export async function prepare(lab) {
   const env = { XOS_DEVICE: dir, XOS_PORTABLE: '1' };
   for (const name of ['stage', 'compile']) {
     const file = join(dir, '../runtime', name + '.mjs');
-    execFileSync(process.execPath, [file, tree, '--samples'], { env, stdio: 'inherit', windowsHide: true });
+    const args = [file, tree, '--samples'];
+    if (name === 'compile' && bundle && check) args.push(bundle.directory, String(bundle.modules.length));
+    execFileSync(process.execPath, args, {
+      env, stdio: quiet ? ['ignore', 2, 2] : 'inherit', windowsHide: true,
+    });
   }
   const { MachineRoom } = await import(pathToFileURL(join(shell, 'server/main.mjs')));
   const { serve } = await import(pathToFileURL(join(shell, 'server/device.mjs')));
   return {
     MachineRoom, serve, viewer: join(external, 'pixels.html'),
-    options: { versions: join(lab, 'versions'), device: dir, portable: { rom } },
+    options: { versions: join(lab, 'versions'), device: dir, portable: { rom, bundle } },
   };
 }

@@ -4,13 +4,32 @@
 
 移植の基準は、同じ命令列と入力から同じ応答と状態が得られることです。CPU ごとに [SUBLEQ 実行器](../adapters/arch/)を、基板ごとに起動と入出力の処理を用意します。[セル幅、バイト順、分岐、エラーの扱い](subleq-os.md#バイナリの読み方)は共通にします。
 
-## Tab5 の液晶版
+## 共通アプリを開く条件
 
-M5Stack Tab5 の ESP32-P4 では、標準の ESP-IDF 版が SUBLEQ の起動検査を行います。別に組み立てる[液晶サンプル](../samples/README.md)では RV32I の実行器がタッチ入力、アプリ、描画の部品を呼びます。機器のレジスタを操作する機械語と、座標の解釈や表示内容を決める SUBLEQ を分けます。
+新しい機器では [共通プレイヤーの入出力と移植手順](../tools/player/README.md)に従い、同じアプリと入力で画面とメモリを比較します。CPU の起動検査とアプリの動作確認は別に行います。
 
-開発用の [USB チャット端末](../adapters/boards/tab5/README.md#usb-チャット端末)は、Tab5 上の SUBLEQ で質問の送信と応答の受理を制御する。処理するモデルは USB 接続した PC の llama.cpp で動く。
+- ブラウザーでは WebAssembly 版がファイルを開きます。Chromium と WebKit で、横画面と縦画面のアプリを同じ HTML から開く操作を検査しました。
+- C 版には、開発用の[画面なしの再生例](../tests/player_native.c)と [Tab5 の入出力](../tools/tab5/player/README.md)があります。
+- 以下の UNO Q の起動試験は アプリの動作確認には含めていません。
 
-[ビルドと転送](../adapters/boards/tab5/README.md#液晶とタッチのバイナリ版) · [旧版の液晶に自動入力した記録](../samples/tests/fixtures/tab5/README.md)
+## Tab5 のファームウェア
+
+M5Stack Tab5 の ESP32-P4 では、すべてのビルドで ESP-IDF と FreeRTOS を使います。アプリの SUBLEQ 命令は基板上の RV32I 実行器が処理します。
+
+```text
+Tab5  ESP-IDF ＋ FreeRTOS
+├─ tools/tab5/player       共通プレイヤー
+│  ├─ Apps                 内蔵を優先し microSD も選択可能
+│  ├─ USB シェル（任意）   PC から起動・直接操作・AI 操作
+│  └─ XAZ4 → XSQT          選んだアプリを RV32I 実行器で実行
+└─ adapters/boards/tab5    基板の試験（次のいずれか）
+   ├─ 標準                 SUBLEQ の起動検査
+   ├─ XOS_SHELL            USB 開発用シェル
+   ├─ XOS_AI               USB チャット端末
+   └─ XOS_ARCADE           Pocket Arcade のゲーム 3 本
+```
+
+[共通プレイヤー](../tools/tab5/player/README.md)では、USB で内蔵のアプリをまとめて入れ替えます。内蔵の 13 MiB に収まらない場合は microSD の `/apps` からも開けます。更新時にファームウェアを再ビルドする必要はありません。手動プレイは PC から切り離して使えます。[基板の試験](../adapters/boards/tab5/README.md)では目的に合う構成を 1 つ選びます。USB チャット端末の推論は接続した PC の llama.cpp が担当します。
 
 ## Arduino UNO Q の起動経路
 

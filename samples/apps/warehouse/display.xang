@@ -1,0 +1,15 @@
+# Display
+load r0 80
+store 29 r0
+load r1 81
+set r2 0
+:shelf
+le r1 r2 empty
+store 3072+r2 1
+goto next
+:empty
+store 3072+r2 2
+:next
+set r2 1+r2
+le r2 79 shelf
+ok

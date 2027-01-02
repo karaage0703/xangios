@@ -1,5 +1,7 @@
 // Portable revisions are data, never a directory to run or import from.
 // Both the editor (before reading) and the host (before booting) check these names.
+import { appLimits } from './app-limits.mjs';
+
 export const skinFile = 'tools/host/external/skin.json';
 export const commandsFile = 'os/commands.json';
 export const appFile = 'os/app.xang';
@@ -15,7 +17,8 @@ export function overlay(previous, changes) {
     }
     if (typeof content !== 'string' || content.length > 32768) throw Error('編集サイズ超過');
     const bytes = Buffer.from(content, 'base64');
-    if (!bytes.length || bytes.length > 16384 || bytes.toString('base64') !== content || bytes.includes(0))
+    const limit = name === appFile ? appLimits.sourceBytes : 16384;
+    if (!bytes.length || bytes.length > limit || bytes.toString('base64') !== content || bytes.includes(0))
       throw Error('編集データが不正です。');
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     if (name !== appFile) {

@@ -13,7 +13,8 @@ import { claude } from './claude.mjs';
 import { museCloud } from './muse-cloud.mjs';
 import { suggest } from './completion.mjs';
 import { cliHint } from './cli-platform.mjs';
-import { overlay, skinFile } from '../runtime/edits.mjs';
+import { appFile, overlay, skinFile } from '../runtime/edits.mjs';
+import { appLimits } from '../runtime/app-limits.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replace(/\/$/, '');
 const rom = process.env.XOS_ROM || '/rom';
@@ -85,6 +86,7 @@ function frameData(p) {
       typeof input.initial === 'string' && /^[a-z]?$/.test(input.initial))
     prediction = { base: input.base, initial: input.initial };
   return { image, pending: p.pending, rect: p.rect, state: p.state, tick: p.tick === true,
+    launch: str(p.launch, 640) ? p.launch : undefined,
     prediction, switchProvider: p.switchProvider === true };
 }
 
@@ -270,7 +272,7 @@ class Machine {
             const message = this.stderr.match(/^Error: (アプリの[^\r\n]{1,150})$/m);
             fail('起動失敗 ' + (message?.[1] ?? this.stderr.slice(-650)));
           }
-          const line = this.stderr.match(/Error: (xang line \d+, SUBLEQ status -?\d+)/);
+          const line = this.stderr.match(/^Error: (アプリの[^\r\n]{1,150}|xang line \d+, SUBLEQ status -?\d+)$/m);
           fail('起動失敗 ' + (line?.[1] ?? 'アプリの実行上限、描画指定、設定を確認してください。'));
         }
         size += value.length;
@@ -331,9 +333,14 @@ class Tab {
     const guest = new Machine(disk.tree, this.server);
     try {
       const records = this.server.store.records(disk);
+      const initialApps = this.server.player?.select && !command
+        ? (await this.server.player.select('/apps')).message : undefined;
       const result = frameData(await guest.exchange({
-        records, command, state, provider: this.provider, wide: this.wide,
-        overlay: disk.files,
+        initialApps,
+        records, command, state, provider: this.provider, wide: this.wide, player: this.server.player?.info,
+        overlay: this.server.appFiles ?? disk.files,
+        agent: !!this.screen && this.server.agent,
+        bundle: this.server.portable?.bundle,
       }));
       if (result.pending) throw Error('起動時の通信は無効です。');
       return { guest, result };
@@ -426,10 +433,28 @@ class Tab {
     let calls = 0, changes = 0;
     let target, candidate;
     let p = await this.guest.exchange(event);
+    if (p.op === 'catalog' && this.server.player?.select && str(p.query, 640) &&
+        ['key', 'tap', 'play'].includes(event[0]) && !this.pending) {
+      const reply = await this.server.player.select(p.query);
+      if (event[0] === 'play') this.menu = reply.menu;
+      if (reply.player && (this.mounted?.info.slug !== reply.player.info.slug ||
+          !this.mounted.image.equals(reply.player.image))) {
+        this.mounted = reply.player;
+        this.pageId = random();
+      }
+      // The browser presents its own chooser. A USB terminal needs the text.
+      const menuOnly = event[0] === 'play' && event[1] && reply.menu;
+      p = await this.guest.exchange({ message: menuOnly ? undefined : reply.message, goal: reply.goal });
+    }
     for (;;) {
       if (p.op === 'frame') {
         if (this.conversation && p.resetChat === true) this.conversation = {};
         return frameData(p);
+      }
+      if (event[0] === 'agent') {
+        const sequence = this.screen.sequence;
+        if (p.op === 'rejected') return { sequence, error: p.reason };
+        if (p.op === 'source' && this.server.agent) return { sequence, source: p.source };
       }
       if (!polling) fail('invalid event');
       switch (p.op) {
@@ -494,10 +519,18 @@ class Tab {
 }
 
 export class MachineRoom {
-  constructor({ versions, image, device, portable, ai = true, model = complete, localModel = muse,
-    claudeModel = claude, cloudModel = museCloud, predict = suggest }) {
+  constructor({ versions, image, device, portable, app, player, initialProvider, ai = true, model = complete, localModel = muse,
+    claudeModel = claude, cloudModel = museCloud, predict = suggest, agent = false }) {
     if (!portable && !/^sha256:[0-9a-f]{64}$/.test(image)) fail('pinned Docker image required');
     this.portable = portable;
+    this.player = player;
+    this.initialProvider = initialProvider;
+    if (app !== undefined) {
+      if (!portable || ai) fail('External apps require portable mode with AI off');
+      this.appFiles = overlay({}, { [appFile]: app.toString('base64') });
+    }
+    if ((agent || portable?.bundle) && !this.appFiles) fail('invalid agent options');
+    this.agent = agent;
     this.ai = ai;
     this.store = new Store(versions, portable);
     this.image = image;
@@ -583,6 +616,7 @@ export class MachineRoom {
     const tab = this.sessions.get(token);
     this.sessions.delete(token);
     tab.track(null);
+    tab.playerJob?.abort();
     tab.screen?.close();
     return tab.guest?.close();
   }
@@ -643,20 +677,49 @@ export class MachineRoom {
     const screen = tab.screen;
     if (action === 'state' && count === 2)
       return { sequence: screen.sequence, state: screen.state };
+    const modules = this.portable?.bundle?.modules;
+    if (this.agent && modules && action === 'modules' && count === 2)
+      return { sequence: screen.sequence, modules };
+    const target = Object.hasOwn(body, 'module');
+    const id = target ? body.module : 0;
+    const valid = !target || (modules && word(id, 0, modules.length - 1));
+    if (this.agent && action === 'source' && valid && count === 2 + Number(target))
+      return this.run(token, tab, ['agent', { action, id }]);
     if (!word(sequence, 1, Number.MAX_SAFE_INTEGER)) fail('sequence');
     if (sequence !== screen.sequence) fail('stale', 409);
     if (action === 'close' && count === 3) {
       await this.discard(token);
       return { closed: true };
     }
+    if (this.agent) {
+      const { values, before, after } = body;
+      const text = s => str(s, appLimits.sourceBytes) && /^[\x01-\x7f]*$/.test(s);
+      if (action === 'act' && count === 4 && Array.isArray(values) && values.length <= appLimits.actionWords)
+        return this.run(token, tab, ['agent', { action, values }]);
+      if (count === 3 && (action === 'tick' || action === 'undo'))
+        return this.run(token, tab, ['agent', { action }]);
+      if (action === 'edit' && valid && count === 5 + Number(target) &&
+          before && text(before) && text(after))
+        return this.run(token, tab, ['agent', { action, id, before, after }]);
+      fail('invalid operation');
+    }
     return this.run(token, tab, ['control', operation(body)]);
   }
   async frame(body) {
-    if (!record(body) || !sample(body.event) || typeof body.token !== 'string') fail('input');
+    const bind = this.player && Array.isArray(body?.event) && body.event.length === 3 &&
+      body.event[0] === 'bind' && str(body.event[1], 32) && str(body.event[2], 8) &&
+      /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(body.event[1]) && /^[0-9a-f]{8}$/.test(body.event[2]);
+    const shortcut = this.player && Array.isArray(body?.event) &&
+      body.event[0] === 'play' && (body.event.length === 1 ||
+        (this.player.select && body.event.length === 2 && str(body.event[1], 40) &&
+          /^\/(?:app [A-Za-z0-9][A-Za-z0-9_-]{0,31}|apps [1-9][0-9]{0,6})$/.test(body.event[1])));
+    if (!record(body) || (!bind && !shortcut && !sample(body.event)) || typeof body.token !== 'string') fail('input');
     let token = body.token;
     const event = body.event;
     // The launcher decides whether AI is available, even if the URL changes.
-    const provider = this.ai ? body.provider : 'none';
+    const requested = !token && body.followShell === true && this.initialProvider
+      ? this.initialProvider : body.provider;
+    const provider = this.ai ? requested : 'none';
     if (provider !== undefined && provider !== 'none' && !this.modelFor(provider)) fail('provider');
     // Only the initial browser request may opt out. The guest cannot
     // turn search back on when sending an inference or replacing its disk.
@@ -680,9 +743,53 @@ export class MachineRoom {
     if (!tab.wide && ((event[0] === 'tap' && event[1] >= 400) ||
         (event[0] === 'wheel' && event[2] === 'right'))) fail('input');
     if (provider && provider !== tab.provider) fail('provider');
+    // A shell event ends the previous foreground app session, including late answers.
+    if (tab.playing) {
+      tab.playerJob?.abort();
+      tab.playing = false;
+    }
+    if (bind) {
+      // Selection belongs to the device. Only the matching local binary can
+      // interpret its frame. Do not forward a device-supplied string as a goal.
+      const selection = this.player.select ? ['play', '/app ' + event[1]] : ['play'];
+      return this.run(token, tab, selection, event[2]);
+    }
     return this.run(token, tab, event);
   }
-  async run(token, tab, event) {
+  appPage(id, binary = false) {
+    for (const tab of this.sessions.values())
+      if (id && tab.playing && tab.pageId === id) return binary ? tab.mounted.image : tab.mounted.html;
+  }
+  async play({ token, ...data }, signal, write) {
+    const tab = this.sessions.get(token);
+    if (!this.player || !tab?.playing || tab.needsConsent || this.closing || tab.screen)
+      fail('inactive app', 403);
+    tab.used = Date.now();
+    const request = async (prompt, cancel, screen) => {
+      // Select exactly the same backend as the terminal. App data cannot switch it.
+      const provider = tab.provider, model = this.modelFor(provider);
+      if (!model || !tab.playing || tab.pending || tab.needsConsent || this.active.has(provider))
+        fail('model unavailable', 409);
+      const controller = new AbortController();
+      const active = AbortSignal.any([cancel, controller.signal, AbortSignal.timeout(25000)]);
+      active.throwIfAborted();
+      const job = { controller };
+      this.active.set(provider, job);
+      tab.playerJob = controller;
+      try {
+        const image = provider === 'codex' ? screen?.() : undefined;
+        job.promise = model(prompt, 'text', undefined, active, provider === 'muse-cloud' ? tab.conversation : false, image);
+        const text = await job.promise;
+        active.throwIfAborted();
+        return text;
+      } finally {
+        this.active.delete(provider);
+        if (tab.playerJob === controller) tab.playerJob = undefined;
+      }
+    };
+    return (tab.mounted ?? this.player).request(tab, data, signal, request, write);
+  }
+  async run(token, tab, event, expectedCRC) {
     tab.busy = true;
     this.sessions.delete(token);
     this.sessions.set(token, tab);
@@ -694,7 +801,7 @@ export class MachineRoom {
         tab.screen.publish(result);
         return { sequence: tab.screen.sequence, state: tab.screen.state };
       }
-      const { prediction, switchProvider, ...frame } = result;
+      const { prediction, switchProvider, launch, ...frame } = result;
       // Check the trusted model selector in the same coordinate system as the tap.
       const left = tab.wide ? 40 : 0;
       const change = tab.provider !== 'none' && switchProvider && !result.pending &&
@@ -704,9 +811,23 @@ export class MachineRoom {
       // The trusted viewer grants access once per custom revision. Until
       // then the program may neither send drafts nor issue model requests.
       const blank = tab.conversation && !prediction?.base.trim() && !prediction?.initial;
-      tab.track(tab.provider === 'none' || change || tab.needsConsent || blank ? null : prediction);
+      const active = this.player?.select ? tab.mounted : this.player;
+      if (active && (!expectedCRC || active.info.crc === expectedCRC) &&
+          !change && !result.pending && launch !== undefined &&
+          ['key', 'tap', 'play'].includes(event[0])) {
+        tab.playing = true;
+        tab.goal = launch;
+        frame.launch = active.info.crc;
+        frame.appName = active.info.slug;
+        if (tab.pageId) frame.pageId = tab.pageId;
+        frame.goal = launch;
+      }
+      if (event[0] === 'play' && tab.menu) frame.menu = tab.menu;
+      tab.menu = undefined;
+      if (this.player) frame.provider = tab.needsConsent ? 'none' : tab.provider;
+      tab.track(tab.playing || tab.provider === 'none' || change || tab.needsConsent || blank ? null : prediction);
       if (tab.needsConsent && tab.consent === undefined) frame.confirmDisk = true;
-      tab.ticking = frame.tick && !frame.pending && !change;
+      tab.ticking = frame.tick && !frame.pending && !change && !tab.playing;
       return { ...frame, token, revision: tab.disk.name, switchProvider: change, suggest: !!tab.input,
         tick: tab.ticking };
     } catch (e) {

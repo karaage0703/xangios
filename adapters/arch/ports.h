@@ -15,7 +15,7 @@ int xos_run_table(const unsigned char *image, __SIZE_TYPE__ size,
 enum xos_transfer_status {
     XOS_TRANSFER_OK = 0, XOS_TRANSFER_ARGUMENT = 1, XOS_TRANSFER_IMAGE = 2,
     XOS_TRANSFER_CONTROL = 3, XOS_TRANSFER_REJECT = 4, XOS_TRANSFER_BOUNDS = 5,
-    XOS_TRANSFER_SLOT = 6, XOS_TRANSFER_LIMIT = 7
+    XOS_TRANSFER_SLOT = 6, XOS_TRANSFER_LIMIT = 7, XOS_TRANSFER_COPY_LIMIT = 8
 };
 
 /* Optional transfer driver. Slot zero controls the other entries of an
@@ -45,6 +45,18 @@ struct xos_stage {
 int xos_chain_work(const unsigned char *root, __SIZE_TYPE__ size,
                    xos_cell *work, __SIZE_TYPE__ words, __UINT32_TYPE__ fuel,
                    const struct xos_stage *stages, __SIZE_TYPE__ count);
+
+/* Optional aggregate copy budget shared by the controller and its children.
+ * Pass NULL and zero for a standalone controller. On child fuel exhaustion
+ * return the negated one-based stage number so the caller can report its limit. */
+int xos_app_work(const unsigned char *image, __SIZE_TYPE__ size,
+                 xos_cell *work, __SIZE_TYPE__ words, __UINT32_TYPE__ fuel,
+                 const struct xos_stage *stages, __SIZE_TYPE__ count, __UINT32_TYPE__ copies);
+
+/* Run one module on private work. On success return the remaining transfer
+ * and copy allowances in budget[0] and budget[1]. Keep both outside work. */
+int xos_module_work(const unsigned char *image, __SIZE_TYPE__ size,
+                    xos_cell *work, __SIZE_TYPE__ words, __UINT32_TYPE__ budget[2]);
 
 /* Execute the shared SUBLEQ power-on test. Zero means success. */
 int xos_start(void);

@@ -8,7 +8,7 @@
 
 ## 開発 PC の Arm64 で直接実行する
 
-[Native](native.py) は Python から [Arm64 の実行ループ](../../adapters/arch/arm64/loop.bin)を呼び出す開発用のツールです。CPU はこのループの機械語を実行し、ループが SUBLEQ の命令を読み取って処理します。[Tab5 の液晶版](../../adapters/boards/tab5/README.md#12-本の-subleq-と機械語の分担)では基板上の RV32I の実行器が同じ役割を担います。基板の起動や動作に Python や `Native` は必要ありません。
+[Native](native.py) は Python から [Arm64 の実行ループ](../../adapters/arch/arm64/loop.bin)を呼び出す開発用のツールです。CPU はこのループの機械語を実行し、ループが SUBLEQ の命令を読み取って処理します。[Tab5 の FreeRTOS 版](../../adapters/boards/tab5/README.md#基板の起動検査)では基板上の RV32I の実行器が同じ役割を担います。基板の起動や動作に Python や `Native` は必要ありません。
 
 Apple Silicon の Mac または Linux aarch64 で、Arm64 版の Python 3.10 以降（64 ビット、リトルエンディアン）、`uv`、`clang` または `cc` を用意します。Unicorn は不要です。信頼できるリポジトリの直下で次を実行すると、SUBLEQ の 1 命令でセル 1 の値からセル 0 の値を引き、`5 - 2 = 3` と表示します。
 

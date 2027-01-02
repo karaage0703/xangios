@@ -26,12 +26,11 @@ sh tools/host/shell/build.sh "$lab" --samples
 
 ## 機器別のサンプル
 
-- [Tab5 液晶版](../tools/README.md#tab5-の液晶版)は 4 本をメニューから選べます。`--games-only` なら電卓を省きます。
-- [Tab5 の ESP-IDF 版](../adapters/boards/tab5/README.md#pocket-arcade)は `-D XOS_ARCADE=ON` でゲーム 3 本を組み込みます。
-- [三目並べ単体](../tools/README.md#バイナリだけで組む版)は Tab5 と UNO Q で同じゲームと入出力のバイナリを使います。
+- [Tab5 の Pocket Arcade](../adapters/boards/tab5/README.md#pocket-arcade) は ESP-IDF と FreeRTOS を使います。`-D XOS_ARCADE=ON` でゲーム 3 本を組み込みます。
+- [三目並べ単体](../tools/README.md#バイナリだけで組む版)は UNO Q 用の UEFI アプリです。
 
 ## 生成元と検査
 
-[共通バイナリ](apps/)のうち [calc.bin](apps/calc.bin) は Muse が生成し、[Z3 の検査](../tools/prove_calc.py)に合格したものです。入力と表示は [calc_ui.py](../tools/calc_ui.py)、ゲームは [arcade.py](../tools/arcade.py) が生成します。シェルではビルド時にこれらを編集用ディスクの `apps/` にコピーします。
+[共通バイナリ](apps/)のうち [calc.bin](apps/calc.bin) は Muse が生成し、[Z3 の検査](../tools/prove_calc.py)に合格したものです。入力と表示は [calc_ui.py](tools/calc_ui.py)、ゲームは [arcade.py](../tools/arcade.py) が生成します。シェルではビルド時にこれらを編集用ディスクの `apps/` に、[メニューの画像](assets/panel_art.bin)を `assets/` にコピーします。
 
 [検査環境](../tools/README.md#共通の検査)を用意し、リポジトリ直下で `sh samples/check.sh` を実行します。基板への書き込みや AI モデルの再実行は不要です。
